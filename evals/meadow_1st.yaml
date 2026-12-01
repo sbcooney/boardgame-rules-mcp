@@ -1,0 +1,220 @@
+# Meadow (base game, first edition, 2021) eval questions.
+#
+# Same format as catan_2020.yaml: short rulings in our own words, checked
+# against the indexed rulebook text, and the sections that settle each one.
+# Meadow has no synonym list, so `vocab` is untouched by one.
+game: meadow
+edition: "1st"
+game_name: Meadow
+edition_desc: base game rulebook (first edition, 2021)
+
+core: [
+  me-rounds, me-first-player, me-ground-max, me-tie, me-halfway,
+  me-move-cards, me-discard-two, me-special-no-play, me-two-goals, me-empty-spot,
+  me-vocab-wild, me-vocab-dummy,
+  me-na-trade, me-na-hand-limit,
+]
+
+questions:
+  # ---- lookup ----------------------------------------------------------
+  - id: me-rounds
+    category: lookup
+    question: How many rounds are there in a 3-player game?
+    answer: 6 (8 with 4 players); the stones on the campfire board show the number.
+    sections: ["The Course of the Game", "Game Setup"]
+  - id: me-start-hand
+    category: lookup
+    question: How many cards does each player start with?
+    answer: 5, taken as one row of 4 from the main board plus 1 card from the unused N deck.
+    sections: ["Player Preparation"]
+  - id: me-path-tokens-4p
+    category: lookup
+    question: How many path tokens does each player use in a 4-player game?
+    answer: 4. The token with the ? is returned to the box in a 4-player game.
+    sections: ["Game Setup"]
+  - id: me-block-2p
+    category: lookup
+    question: How many notches on the campfire board are blocked with 2 players?
+    answer: 2 (1 with 3 players), for the whole game.
+    sections: ["Game Setup"]
+  - id: me-first-player
+    category: lookup
+    question: Who is the first player?
+    answer: The player who was last stung by a bee.
+    sections: ["Game Setup"]
+  - id: me-ground-max
+    category: lookup
+    question: How many ground cards can I have in my meadow?
+    answer: Up to 10.
+    sections: ["Rules for Playing Cards > Ground Cards"]
+  - id: me-tie
+    category: lookup
+    question: How is a tie for the most points broken?
+    answer: The player with the most discovery cards played wins; if still tied, they share the victory.
+    sections: ["End of Game and Scoring"]
+  - id: me-hand-points
+    category: lookup
+    question: Do cards left in my hand score points at the end?
+    answer: No. Unused bonus tokens don't score either.
+    sections: ["End of Game and Scoring"]
+  - id: me-halfway
+    category: lookup
+    question: What happens when the round marker passes the hourglass?
+    answer: Discard the main board's cards to the bottom of their decks, replace the S deck with the N deck, and refill the board.
+    sections: ["End of Round > Halfway Point"]
+  - id: me-road-action
+    category: lookup
+    question: How many road tokens does the road special action give?
+    answer: 2, placed road side up in your surroundings area; you can't play a card that turn.
+    sections: ["Campfire Board Actions > Types of Special Actions:"]
+  - id: me-bench
+    category: lookup
+    question: What does placing a path token on the bench do?
+    answer: You play 1 card into your meadow or surroundings area.
+    sections: ["Campfire Board Actions > Placing a Path Token on the Bench"]
+  - id: me-question-token
+    category: lookup
+    question: What does the path token with the question mark do?
+    answer: On the main board you choose its value (1–4) and may take any card in that row or column; on the campfire board you may take any special action. It's used only with 2 or 3 players.
+    sections: ["Campfire Board Actions > „?” Path Token", "Main Board Actions > Drawing and Playing Cards"]
+  - id: me-bonus-order
+    category: lookup
+    question: Which bonus token do I place first when I fulfil a goal?
+    answer: The lowest-valued one, in the order 2, 3, 4.
+    sections: ["Campfire Board Actions > Goals"]
+  - id: me-road-count
+    category: lookup
+    question: How many road tokens are in the box?
+    answer: 28.
+    sections: ["Components"]
+  - id: me-solo-first
+    category: lookup
+    question: Who goes first in the solo game?
+    answer: Rover, the dummy player, always goes first.
+    sections: ["Solo Variant > Changes to Gameplay"]
+  - id: me-solo-score
+    category: lookup
+    question: What solo score counts as a great result?
+    answer: If you beat or tie Rover, the solo scoring table rates your score; 60+ is the top band ("Your collection is worth displaying").
+    sections: ["Solo Variant > End of Game and Scoring"]
+  - id: me-envelope-t
+    category: lookup
+    question: What is different about the National Parks envelope cards?
+    answer: They have only 2 ground symbols; they add no new mechanics.
+    sections: ["Envelopes > ENVELOPE T – National Parks."]
+
+  # ---- edge cases ------------------------------------------------------
+  - id: me-move-cards
+    category: edge
+    question: Can I move a card I already played to a different column?
+    answer: No. Played cards of any type stay where they were played until the end of the game.
+    sections: ["Rules for Playing Cards"]
+  - id: me-cover-ground
+    category: edge
+    question: Can an observation card cover the symbol on a ground card?
+    answer: No. Ground symbols must always stay visible.
+    sections: ["Rules for Playing Cards > Ground Cards", "Rules for Playing Cards > Playing Observation Cards"]
+  - id: me-discard-two
+    category: edge
+    question: I'm missing one of the symbols a card needs. Can I still play it?
+    answer: Yes, by discarding 2 cards from your hand per missing symbol (to the bottom of their decks), but you must have at least 1 of the required symbols.
+    sections: ["Rules for Playing Cards > Replacing a Missing Symbol"]
+  - id: me-ignore-road
+    category: edge
+    question: Can I discard 2 cards instead of using a road token to play a landscape card?
+    answer: No. The road token requirement can't be ignored by discarding.
+    sections: ["Rules for Playing Cards > Landscape Cards"]
+  - id: me-special-no-play
+    category: edge
+    question: If I take a card from the board with a campfire special action, can I play it right away?
+    answer: No. After any of the first 3 special actions you can't play a card that turn.
+    sections: ["Campfire Board Actions > Types of Special Actions:"]
+  - id: me-two-goals
+    category: edge
+    question: Can I claim two goals in one turn if I have the symbols for both?
+    answer: No. You can place only 1 bonus token per turn.
+    sections: ["Campfire Board Actions > Goals"]
+  - id: me-goal-main-board
+    category: edge
+    question: Can I claim a goal on a turn when I placed my token on the main board?
+    answer: No. You can claim one only after placing a path token in a campfire board notch.
+    sections: ["Campfire Board Actions > Goals", "Campfire Board Actions > Performing Special Actions And Optional Goal Fulfillment"]
+  - id: me-goal-timing-play-two
+    category: edge
+    question: With the play-2-cards special action, can I claim a goal between the two cards?
+    answer: Yes. With the 4 (or ? copying it) you may place the bonus token before or after your first or second card.
+    sections: ["Campfire Board Actions > Goals"]
+  - id: me-empty-spot
+    category: edge
+    question: What happens if a spot on the main board can't be refilled because the deck is empty?
+    answer: It stays empty; a path token pointing to it lets you only play a card.
+    sections: ["Main Board Actions > Drawing and Playing Cards"]
+  - id: me-must-take
+    category: edge
+    question: When I place a token on the main board, do I have to take the card?
+    answer: Yes, you must take it; playing a card afterwards is optional.
+    sections: ["Main Board Actions > Drawing and Playing Cards"]
+  - id: me-slash
+    category: edge
+    question: Does a requirement shown as two symbols with a slash count as two symbols?
+    answer: No. You need only 1 of the 2, and it counts as one symbol.
+    sections: ["Rules for Playing Cards > Choice of a Requirement"]
+  - id: me-arrows
+    category: edge
+    question: Where can I play a card whose requirement symbol has arrows?
+    answer: In a column immediately next to a column showing that symbol.
+    sections: ["Rules for Playing Cards > Required Adjacent Columns"]
+  - id: me-landscape-keeps-symbols
+    category: edge
+    question: Do I lose the symbols a landscape card required after playing it?
+    answer: No. They stay available for other cards; only the road token is used up.
+    sections: ["Rules for Playing Cards > Landscape Cards"]
+  - id: me-big-encounters
+    category: edge
+    question: Can I play a card on top of a Big Encounters card?
+    answer: No. Nothing can be placed on a card with that envelope's symbol.
+    sections: ["Envelopes > ENVELOPE U – Big Encounters."]
+
+  # ---- players' own words ----------------------------------------------
+  - id: me-vocab-wild
+    category: vocab
+    question: Can I choose any number with the wild token?
+    answer: Yes. The ? path token is any number 1–4 of your choosing.
+    sections: ["Main Board Actions > Drawing and Playing Cards", "Campfire Board Actions > „?” Path Token"]
+  - id: me-vocab-dump
+    category: vocab
+    question: Can I throw away cards to get around a symbol I don't have?
+    answer: Yes. Discard 2 cards from your hand to ignore 1 required symbol, keeping at least 1 of them.
+    sections: ["Rules for Playing Cards > Replacing a Missing Symbol"]
+  - id: me-vocab-dummy
+    category: vocab
+    question: How does the bot pick its cards in single-player?
+    answer: Rover flips its top path token and places it in the main board notch the solo token and color markers indicate (or the next free one clockwise), then takes that card. A ? token goes to the campfire board instead.
+    sections: ["Solo Variant > Changes to Gameplay"]
+  - id: me-vocab-midgame
+    category: vocab
+    question: What changes in the middle of the game?
+    answer: At the hourglass, the board is cleared and the S deck is replaced with the N deck.
+    sections: ["End of Round > Halfway Point"]
+
+  # ---- not addressed ---------------------------------------------------
+  - id: me-na-trade
+    category: not_addressed
+    question: Can players trade cards with each other?
+    answer: The rulebook doesn't address trading between players.
+    sections: []
+  - id: me-na-hand-limit
+    category: not_addressed
+    question: Is there a maximum number of cards I can hold?
+    answer: The rulebook doesn't set a hand limit.
+    sections: []
+  - id: me-na-secret
+    category: not_addressed
+    question: Do I have to keep my hand secret from the other players?
+    answer: The rulebook doesn't say.
+    sections: []
+  - id: me-na-timer
+    category: not_addressed
+    question: Is there a time limit for each turn?
+    answer: The rulebook doesn't address turn time limits.
+    sections: []

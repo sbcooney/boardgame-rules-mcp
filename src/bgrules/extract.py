@@ -11,8 +11,33 @@ from collections import Counter
 from dataclasses import dataclass, field
 
 import pdfplumber
+from pdfminer.pdffont import PDFFont
 
 PASSAGE_TARGET_CHARS = 700
+
+# Deepest descent taken from a font as declared, in em. Real fonts stay within
+# about -0.5 em; beyond -1 em the font's metrics are wrong.
+MAX_DESCENT_EM = 1.0
+FALLBACK_DESCENT_EM = 0.25
+
+
+def _plausible_descent(get_descent):
+    """pdfminer hangs each glyph's box from its font's declared descent:
+    [baseline + descent, baseline + descent + size]. Some fonts declare one far
+    below any glyph: Meadow's Cambria, whose metrics include Cambria Math's,
+    says -2.46 em, so every glyph's box lies wholly below its own line. Lines
+    then sort out of order (a bold heading lands on the text line above it),
+    and passage highlights sit two lines low. Such a descent is replaced by a
+    typical one; ordinary fonts are untouched."""
+    def descent(self) -> float:
+        value = get_descent(self)  # in em: pdfminer scales it by the font size
+        return -FALLBACK_DESCENT_EM if value < -MAX_DESCENT_EM else value
+    return descent
+
+
+if not getattr(PDFFont.get_descent, "_bgrules_plausible", False):
+    PDFFont.get_descent = _plausible_descent(PDFFont.get_descent)
+    PDFFont.get_descent._bgrules_plausible = True
 
 
 @dataclass
