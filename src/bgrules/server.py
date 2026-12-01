@@ -37,6 +37,9 @@ When answering a rules question:
 - If the user uses a word the rulebook doesn't (a nickname for a piece or term), say the rulebook doesn't use
   it and ask, or offer the likely rulebook term as a possibility. Don't assume what they meant.
 - Rules differ between editions; always state which edition you are citing.
+- Expansion and solo rulebooks (`optional` in list_games) apply only when in play. When one is installed and the
+  player hasn't said, ask once whether they're using it, then pass search_rules' `documents` accordingly. Say so
+  when a rule comes from an expansion (`from_optional_document`), not only in the citation.
 - Copy quotes exactly from `quote`. If you shorten or splice a quote, check it with verify_quote first.
 - Show the user the rule itself: once you know which passage your answer rests on, call show_passage for it,
   with `quote` set to the words you quote from it, so they see the printed rule with the quote underlined.
@@ -122,11 +125,14 @@ def list_games() -> dict:
     each game's official changes (errata) that older printed rulebooks lack, and
     the games that can be installed (`available`), and a link for requesting a game
     that isn't available (`request_a_game`). Installed documents marked
-    `user_provided` are rulebooks the user added themselves. `how_to_add`, when
-    present, says how to add a game that isn't installed."""
+    `user_provided` are rulebooks the user added themselves; documents marked
+    `optional` are expansion or solo rulebooks, which apply only when in play.
+    `how_to_add`, when present, says how to add a game that isn't installed."""
     return _call(lambda db: {
         "installed": [
-            {**row, **({"user_provided": True} if manifest.is_user_added(row["game"], row["edition"], row["doc_id"]) else {})}
+            {**row,
+             **({"user_provided": True} if manifest.is_user_added(row["game"], row["edition"], row["doc_id"]) else {}),
+             **({"optional": True} if manifest.is_optional(row["game"], row["edition"], row["doc_id"]) else {})}
             for row in store.installed(db)
         ],
         "official_changes": store.official_changes(db),
@@ -203,17 +209,59 @@ def add_game(game: str, edition: str | None = None, file: str | None = None, doc
 
 
 @mcp.tool()
-def search_rules(game: str, query: str, edition: str | None = None, max_results: int = 5) -> dict:
+def search_rules(game: str, query: str, edition: str | None = None, max_results: int = 5,
+                 documents: list[str] | None = None) -> dict:
     """Search a game's rulebook and return verbatim passages with citations.
 
     Use for any rules question. `game` is the id from list_games (e.g. "catan").
     `edition` is required only when several editions are installed.
+    `documents` (document ids from list_games, e.g. ["rulebook"]) limits the search
+    to those documents: pass it once you know which optional rulebooks (expansions,
+    solo rules) are in play. Leave it out to search every installed document.
     Returns found=false (plus the nearest sections) when nothing matches well:
     then the rulebook likely does not address the question; say so rather than guess.
     Each result's `quote` is exact rulebook text; `coverage` is the share of the
     question's key words the passage contains.
     """
-    return _ask_to_show(_call(store.search, game, query, edition=edition, max_results=max(1, min(max_results, 10))))
+    result = _call(store.search, game, query, edition=edition, max_results=max(1, min(max_results, 10)),
+                   documents=documents)
+    return _ask_to_show(_mark_optional(result, documents))
+
+
+def _mark_optional(result: dict, documents: list[str] | None) -> dict:
+    """Results from an expansion or solo rulebook say so, and a search over every
+    document of a game with optional ones installed asks Claude to check what's in
+    play. Both go in the results, which reach Claude in every app; the phone app
+    doesn't pass on server instructions."""
+    game, edition = result.get("game"), result.get("edition")
+    if "error" in result or not game or not edition:
+        return result
+    db = store.connect()
+    try:
+        docs = db.execute("SELECT doc_id, title FROM docs WHERE game=? AND edition=?", (game, edition)).fetchall()
+    finally:
+        db.close()
+    optional = {d["doc_id"]: d["title"] for d in docs if manifest.is_optional(game, edition, d["doc_id"])}
+    if not optional:
+        return result
+    for r in result.get("results", []):
+        if r.get("document_id") in optional:
+            r["from_optional_document"] = optional[r["document_id"]]
+    if documents is None:
+        required = [d["doc_id"] for d in docs if d["doc_id"] not in optional]
+        result["optional_documents_installed"] = [{"document": k, "title": v} for k, v in optional.items()]
+        result["ask_first"] = OPTIONAL_DOCUMENTS_NOTE.format(
+            titles=", ".join(optional.values()), required=required, example=next(iter(optional.values())))
+    return result
+
+
+OPTIONAL_DOCUMENTS_NOTE = (
+    "This game has optional rulebooks installed: {titles}. Their rules apply only when that expansion or solo mode "
+    "is in play, and they can change base rules. If the player hasn't said whether they're using them, ask once "
+    "before answering (\"Are you playing with {example}?\"), then keep to their answer for the rest of the "
+    "conversation: search again with `documents` set to the base documents {required} plus the optional ones in play. "
+    "When a rule you rely on is `from_optional_document`, say in the answer which expansion it comes from."
+)
 
 
 @mcp.tool()

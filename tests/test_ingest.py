@@ -188,3 +188,23 @@ def test_downloads_trust_the_os_store_unless_a_bundle_is_chosen(monkeypatch):
     monkeypatch.setenv("SSL_CERT_FILE", "/etc/ssl/company-proxy.pem")
     context = ingest._ssl_context()
     assert isinstance(context, ssl.SSLContext) and not isinstance(context, truststore.SSLContext)
+
+
+def test_optional_documents_install_only_when_named(game, monkeypatch, tmp_path):
+    # Nobody gets asked about an expansion they don't own; once added, re-adding the game keeps it.
+    source, installed = game
+    source.write_bytes(b"good")
+    rules = manifest.load()["demo"]["editions"]["1"]["docs"][0]
+    expansion_source = tmp_path / "expansion.pdf"
+    expansion_source.write_bytes(b"more")
+    expansion = {"id": "expansion", "title": "Expansion", "optional": True, "url": expansion_source.as_uri(),
+                 "sha256": hashlib.sha256(b"more").hexdigest()}
+    monkeypatch.setattr(manifest, "load", lambda: {"demo": {"editions": {"1": {"docs": [rules, expansion]}}}})
+    monkeypatch.setattr(ingest, "extract_lines", lambda path, hints: [])
+    logged = []
+    assert [r["doc"] for r in ingest.add("demo", log=logged.append)] == ["Rules"]
+    assert any("Not installed: 'Expansion' (optional" in m and "--doc expansion" in m for m in logged)
+    assert [r["doc"] for r in ingest.add("demo", doc_id="expansion", log=lambda m: None)] == ["Expansion"]
+    logged.clear()
+    assert [r["doc"] for r in ingest.add("demo", log=logged.append)] == ["Rules", "Expansion"]
+    assert not any("Not installed" in m for m in logged)

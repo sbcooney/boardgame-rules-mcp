@@ -124,3 +124,33 @@ def test_unexpected_errors_surface_and_are_not_cached(slow_add):
             server.add_game("broken")
     assert len(calls) == 2  # the retry ran again instead of replaying the failed job
     assert server._adding == {}
+
+
+def test_search_labels_optional_documents_and_asks_what_is_in_play(tmp_path, monkeypatch):
+    from bgrules import store
+    from bgrules.extract import Line, Section
+
+    monkeypatch.setenv("BGRULES_HOME", str(tmp_path))
+    docs = [{"id": "rules", "title": "Rules"}, {"id": "academy", "title": "Academy Expansion", "optional": True}]
+    monkeypatch.setattr(manifest, "load", lambda: {"demo": {"name": "Demo", "editions": {"1": {"docs": docs}}}})
+    db = store.connect()
+    for doc, text in ((docs[0], "When you pass, take 1 coin."), (docs[1], "When you pass, place your adventurer.")):
+        section = Section(heading="Passing", page_start=3)
+        section.lines = [Line(text=text, page=3, column=0, bbox=(10, 100, 200, 110), is_heading=False)]
+        store.replace_doc(db, "demo", "1", doc, tmp_path / f"{doc['id']}.pdf", "abc", [section])
+    db.close()
+
+    everything = server.search_rules("demo", "What happens when you pass?")
+    assert everything["optional_documents_installed"] == [{"document": "academy", "title": "Academy Expansion"}]
+    assert "Are you playing with Academy Expansion?" in everything["ask_first"] and "['rules']" in everything["ask_first"]
+    labels = {r["document_id"]: r.get("from_optional_document") for r in everything["results"]}
+    assert labels == {"rules": None, "academy": "Academy Expansion"}
+
+    base = server.search_rules("demo", "What happens when you pass?", documents=["rules"])
+    assert "ask_first" not in base and [r["document_id"] for r in base["results"]] == ["rules"]
+    with_academy = server.search_rules("demo", "What happens when you pass?", documents=["rules", "academy"])
+    assert "ask_first" not in with_academy and len(with_academy["results"]) == 2
+    assert "error" in server.search_rules("demo", "pass", documents=["cities"])
+
+    installed = {d["doc_id"]: d.get("optional") for d in server.list_games()["installed"]}
+    assert installed == {"rules": None, "academy": True}

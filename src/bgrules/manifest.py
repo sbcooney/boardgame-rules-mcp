@@ -67,6 +67,12 @@ def is_user_added(game: str, edition: str, doc_id: str) -> bool:
     return any(d["id"] == doc_id and d.get("user_added") for d in docs)
 
 
+def is_optional(game: str, edition: str, doc_id: str) -> bool:
+    """An expansion or solo rulebook: it applies only when players use it."""
+    docs = load().get(game, {}).get("editions", {}).get(edition, {}).get("docs", [])
+    return any(d["id"] == doc_id and d.get("optional") for d in docs)
+
+
 class UnknownGame(KeyError):
     """A game this release has no manifest entry for."""
 

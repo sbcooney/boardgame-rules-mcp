@@ -138,3 +138,16 @@ def test_printed_pages_on_two_page_spreads():
     assert store.pdf_location(doc, 12) == (7, None)
     plain = {"page_offset": -1, "spreads": None}
     assert store.printed_page(plain, 6) == 5 and store.pdf_location(plain, 5) == (6, None)
+
+
+def test_search_can_leave_out_an_installed_document(db, tmp_path):
+    # An expansion that isn't in play (#52): its rules mustn't answer base-game questions.
+    robber = Section(heading="Robber Variant", page_start=2)
+    robber.lines = [_line("In this expansion, the robber is moved by rolling a 2 or a 12.", 2, 100)]
+    store.replace_doc(db, "demo", "1", {"id": "seafarers", "title": "Seafarers"}, tmp_path / "sea.pdf", "def", [robber])
+    everything = store.search(db, "demo", "How is the robber moved?")
+    assert {r["document_id"] for r in everything["results"]} == {"rules", "seafarers"}
+    base = store.search(db, "demo", "How is the robber moved?", documents=["rules"])
+    assert [r["document_id"] for r in base["results"]] == ["rules"] and base["documents"] == ["rules"]
+    with pytest.raises(store.LookupError_, match=r"Installed: \['rules', 'seafarers'\]"):
+        store.search(db, "demo", "robber", documents=["cities"])
