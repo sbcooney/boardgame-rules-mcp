@@ -356,12 +356,15 @@ def extract_lines(pdf_path: str, hints: dict) -> list[Line]:
 
     def is_subheading(ln: dict) -> bool:
         """A labelled step or lead-in that starts a subsection: matches a rule's
-        `pattern` (if any) with most characters in the rule's fonts and sizes."""
+        `pattern` (if any) with more than `min_share` of its characters (default
+        half) in the rule's fonts and sizes. A lower share suits labels that
+        share their line with a longer run of body text."""
         chars = ln["chars"]
         for rule in sub_rules:
             if rule.get("pattern") and not re.match(rule["pattern"], ln["text"]):
                 continue
-            if sum(_matches(c["fontname"], rule.get("fonts", [])) and in_size(c, rule) for c in chars) > len(chars) / 2:
+            in_rule = sum(_matches(c["fontname"], rule.get("fonts", [])) and in_size(c, rule) for c in chars)
+            if in_rule > len(chars) * rule.get("min_share", 0.5):
                 return True
         return False
 

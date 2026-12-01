@@ -2,6 +2,7 @@
 
 import copy
 import hashlib
+import os
 import shutil
 import ssl
 import urllib.request
@@ -35,13 +36,20 @@ def download(url: str, dest: Path) -> None:
 MAX_PDF_BYTES = 200 * 1024 * 1024
 
 
-def _open_url(url: str):
+def _ssl_context() -> ssl.SSLContext:
     """Certificates are checked against the operating system's trust store, as a
     browser does. Python's default bundle can lag behind it: on macOS it lacks
-    DigiCert's TLS RSA4096 Root G5, which Rebel's file server (Meadow) chains to."""
+    DigiCert's TLS RSA4096 Root G5, which Rebel's file server (Meadow) chains to.
+    A bundle the user chose (SSL_CERT_FILE or SSL_CERT_DIR, e.g. a company
+    proxy's certificate) is used instead, since the OS store ignores those."""
+    if os.environ.get("SSL_CERT_FILE") or os.environ.get("SSL_CERT_DIR"):
+        return ssl.create_default_context()
+    return truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+
+
+def _open_url(url: str):
     req = urllib.request.Request(url, headers={"User-Agent": "bgrules (board game rules indexer)"})
-    context = truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
-    return urllib.request.urlopen(req, timeout=60, context=context)
+    return urllib.request.urlopen(req, timeout=60, context=_ssl_context())
 
 
 def download_pdf(url: str, dest: Path) -> None:
