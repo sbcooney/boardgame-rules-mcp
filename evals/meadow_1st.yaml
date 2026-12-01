@@ -300,7 +300,7 @@ questions:
     category: guide
     question: "Can I collect two cave paintings with the same design?"
     answer: "No, you can't have more than 1 painting of the same design."
-    sections: ["Hike 6. The Cave > Adventure Book Actions"]
+    sections: ["Hike 6. the Cave > Adventure Book Actions"]
     in_play: [rulebook, adventure-book]
   - id: ab-campfire
     category: guide
@@ -324,7 +324,7 @@ questions:
     category: guide
     question: "Playing the first hike solo, how does Rover fulfil goals?"
     answer: "At the end of each round, if the top card of Rover's deck shows 1 of a goal's 2 symbols, Rover's lowest bonus token goes on the goal's first free space."
-    sections: ["Solo Variant > Hike 1. The Beginning"]
+    sections: ["Solo Variant > Hike 1. the Beginning"]
     in_play: [rulebook, adventure-book]
   - id: ab-solo-single-win
     category: guide

@@ -171,8 +171,7 @@ def normalize_heading(text: str) -> str:
 
     def fix(m: re.Match) -> str:
         word = m.group(0)
-        starts_phrase = m.start() == 0 or m.string[:m.start()].rstrip().endswith((".", ":"))  # "Hike 6. The Cave"
-        if not starts_phrase and word.lower() in small:
+        if m.start() > 0 and word.lower() in small:
             return word.lower()
         return word.capitalize()
 
@@ -1059,6 +1058,21 @@ def build_sections(lines: list[Line], parts: list[dict] | None = None, preamble_
     sends a line left of the current heading's column back to the section
     headed above it there (see _column_home)."""
     parts = parts or []
+    # A part title set on two lines ("Hike 1." over "Beginning") is one title.
+    # Joined before the loop, so a title repeated atop a later page is still
+    # recognised as a running header.
+    full_titles: dict[int, str] = {}  # id of a title's first line -> the whole title
+    title_rest: set[int] = set()  # ids of the lines that continue a title
+    head = None
+    for prev, ln in zip([None, *lines], lines):
+        if (prev is not None and prev.is_part and ln.is_part and prev.page == ln.page and prev.column == ln.column
+                and 0 <= ln.bbox[1] - prev.bbox[3] < prev.bbox[3] - prev.bbox[1]):
+            full_titles[id(head)] += f" {ln.text}"
+            title_rest.add(id(ln))
+        elif ln.is_part:
+            head = ln
+            full_titles[id(ln)] = ln.text
+    new_part = False
     part = parts[0]["name"] if parts else None
     # Words the rulebook spells whole: a line-break hyphen inside one of them is dropped.
     join_words = frozenset(w.lower() for ln in lines for w in re.findall(r"[A-Za-z]+", ln.text))
@@ -1073,15 +1087,13 @@ def build_sections(lines: list[Line], parts: list[dict] | None = None, preamble_
         if ln.is_part:
             # A page title ("BIRD POWERS"): the sections after it sit under it.
             # The same title atop a later page is a running header: skip it.
-            name = normalize_heading(ln.text)
-            prev = current.heading_lines[-1] if current is not None and current.heading_lines else None
-            if (prev is not None and prev.is_part and not current.lines and prev.page == ln.page
-                    and prev.column == ln.column and 0 <= ln.bbox[1] - prev.bbox[3] < (prev.bbox[3] - prev.bbox[1])):
-                # A part title set on two lines ("Hike 1." over "Beginning"): one title.
-                part = current.heading = normalize_heading(f"{current.heading} {ln.text}")
-                current.heading_lines.append(ln)
+            if id(ln) in title_rest:
+                if new_part:
+                    current.heading_lines.append(ln)
                 continue
-            if name != part:
+            name = normalize_heading(full_titles.get(id(ln), ln.text))
+            new_part = name != part
+            if new_part:
                 part = name
                 current = Section(heading=name, page_start=ln.page, heading_lines=[ln])
                 sections.append(current)

@@ -152,5 +152,11 @@ def test_search_labels_optional_documents_and_asks_what_is_in_play(tmp_path, mon
     assert "ask_first" not in with_academy and len(with_academy["results"]) == 2
     assert "error" in server.search_rules("demo", "pass", documents=["cities"])
 
+    looked_up = server.lookup_term("demo", "Passing")
+    assert "ask_first" not in looked_up
+    assert {s["document_id"]: s.get("from_optional_document") for s in looked_up["sections"]} == {"rules": None, "academy": "Academy Expansion"}
+    section = server.get_section(everything["results"][0]["section_id"])
+    assert section.get("from_optional_document") == labels[section["document_id"]]
+
     installed = {d["doc_id"]: d.get("optional") for d in server.list_games()["installed"]}
     assert installed == {"rules": None, "academy": True}

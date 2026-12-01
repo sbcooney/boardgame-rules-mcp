@@ -67,10 +67,10 @@ def is_user_added(game: str, edition: str, doc_id: str) -> bool:
     return any(d["id"] == doc_id and d.get("user_added") for d in docs)
 
 
-def is_optional(game: str, edition: str, doc_id: str) -> bool:
-    """An expansion or solo rulebook: it applies only when players use it."""
+def optional_docs(game: str, edition: str) -> set[str]:
+    """Ids of an edition's expansion and solo rulebooks: they apply only when players use them."""
     docs = load().get(game, {}).get("editions", {}).get(edition, {}).get("docs", [])
-    return any(d["id"] == doc_id and d.get("optional") for d in docs)
+    return {d["id"] for d in docs if d.get("optional")}
 
 
 class UnknownGame(KeyError):

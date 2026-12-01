@@ -133,7 +133,7 @@ def list_games() -> dict:
         "installed": [
             {**row,
              **({"user_provided": True} if manifest.is_user_added(row["game"], row["edition"], row["doc_id"]) else {}),
-             **({"optional": True} if manifest.is_optional(row["game"], row["edition"], row["doc_id"]) else {})}
+             **({"optional": True} if row["doc_id"] in manifest.optional_docs(row["game"], row["edition"]) else {})}
             for row in store.installed(db)
         ],
         "official_changes": store.official_changes(db),
@@ -226,29 +226,32 @@ def search_rules(game: str, query: str, edition: str | None = None, max_results:
     """
     result = _call(store.search, game, query, edition=edition, max_results=max(1, min(max_results, 10)),
                    documents=documents)
-    return _ask_to_show(_mark_optional(result, documents))
+    return _ask_to_show(_mark_optional(result, ask=documents is None))
 
 
-def _mark_optional(result: dict, documents: list[str] | None) -> dict:
-    """Results from an expansion or solo rulebook say so, and a search over every
-    document of a game with optional ones installed asks Claude to check what's in
-    play. Both go in the results, which reach Claude in every app; the phone app
-    doesn't pass on server instructions."""
+def _mark_optional(result: dict, ask: bool = False) -> dict:
+    """Rules from an expansion or solo rulebook say so (`from_optional_document`),
+    and with `ask`, a search over every document of a game with optional ones
+    installed asks Claude to check what's in play. Both go in the results, which
+    reach Claude in every app; the phone app doesn't pass on server instructions."""
     game, edition = result.get("game"), result.get("edition")
     if "error" in result or not game or not edition:
+        return result
+    optional_ids = manifest.optional_docs(game, edition)
+    if not optional_ids:
         return result
     db = store.connect()
     try:
         docs = db.execute("SELECT doc_id, title FROM docs WHERE game=? AND edition=?", (game, edition)).fetchall()
     finally:
         db.close()
-    optional = {d["doc_id"]: d["title"] for d in docs if manifest.is_optional(game, edition, d["doc_id"])}
+    optional = {d["doc_id"]: d["title"] for d in docs if d["doc_id"] in optional_ids}
     if not optional:
         return result
-    for r in result.get("results", []):
+    for r in [result, *result.get("results", []), *result.get("sections", [])]:
         if r.get("document_id") in optional:
             r["from_optional_document"] = optional[r["document_id"]]
-    if documents is None:
+    if ask:
         required = [d["doc_id"] for d in docs if d["doc_id"] not in optional]
         result["optional_documents_installed"] = [{"document": k, "title": v} for k, v in optional.items()]
         result["ask_first"] = OPTIONAL_DOCUMENTS_NOTE.format(
@@ -271,7 +274,7 @@ def get_section(section_id: str) -> dict:
     """Return the full verbatim text of one rulebook section, with its pages and the
     ids of the sections before and after it. Use when a search passage is cut off
     or you need surrounding context."""
-    return _call(store.get_section, section_id)
+    return _mark_optional(_call(store.get_section, section_id))
 
 
 @mcp.tool()
@@ -279,7 +282,7 @@ def lookup_term(game: str, term: str, edition: str | None = None) -> dict:
     """Look up a section by its exact title, such as a glossary or almanac entry
     ("Robber", "Longest Road", "Distance Rule"). Returns found=false with similar
     titles when there is no exact match."""
-    return _ask_to_show(_call(store.lookup_term, game, term, edition=edition))
+    return _ask_to_show(_mark_optional(_call(store.lookup_term, game, term, edition=edition)))
 
 
 def _ask_to_show(result: dict) -> dict:

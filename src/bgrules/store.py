@@ -560,6 +560,7 @@ def get_section(db: sqlite3.Connection, section_id: str) -> dict:
         "game": sec["game"],
         "edition": sec["edition"],
         "document": doc["title"],
+        "document_id": sec["doc_id"],
         "source_type": doc["source_type"] or "rulebook",
         "section_path": json.loads(sec["path"]),
         "printed_page_start": printed_page(doc, sec["page_start"], _span_x(spans, sec["page_start"])),

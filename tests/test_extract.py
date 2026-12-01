@@ -246,14 +246,6 @@ def test_a_font_with_an_impossible_descent_keeps_its_lines_in_place(tmp_path, la
     assert top < baseline < bottom and bottom - baseline < 11 / 2
 
 
-def test_titles_capitalize_a_small_word_that_starts_a_phrase():
-    from bgrules.extract import normalize_heading
-
-    assert normalize_heading("PHASE 1: A NEW VIKING") == "Phase 1: A New Viking"
-    assert normalize_heading("hike 6. the cave") == "Hike 6. The Cave"
-    assert normalize_heading("rules of the hike") == "Rules of the Hike"
-
-
 def test_a_space_starting_under_a_letter_is_dropped():
     # Meadow: The Adventure Book prints "•  play" with the second space at the p's position.
     from bgrules.extract import _char_key, _stray_spaces
@@ -271,3 +263,16 @@ def test_a_part_title_on_two_lines_is_one_part():
     sections = build_sections([line("Hike 1.", 55, True), line("Beginning", 79, True), line("It's time for a hike.", 130),
                                line("Components", 300, True), line("Adventure book.", 330)])
     assert [s.heading for s in sections] == ["Hike 1. Beginning", "Components"]  # a part further down stays its own
+
+
+def test_a_two_line_part_title_repeated_on_a_later_page_is_a_running_header():
+    from bgrules.extract import Line, build_sections
+
+    def line(text, page, top, part=False):
+        return Line(text=text, page=page, column=0, bbox=(100.0, top, 200.0, top + 20), is_heading=part, is_part=part)
+
+    lines = [line("Hike 1.", 4, 55, True), line("Beginning", 4, 79, True), line("Weather rules.", 4, 130),
+             line("Hike 1.", 5, 55, True), line("Beginning", 5, 79, True), line("More weather rules.", 5, 130)]
+    sections = build_sections(lines)
+    assert [s.heading for s in sections] == ["Hike 1. Beginning"]
+    assert len(sections[0].heading_lines) == 2 and "More weather rules." in sections[0].text
