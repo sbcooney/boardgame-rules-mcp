@@ -24,12 +24,17 @@ def is_hit(got: str, expected: list[str]) -> bool:
     return any(got == e or got.startswith(e + " > ") for e in expected)
 
 
-def run(path: Path, k_values=(1, 3, 5)) -> tuple[list[dict], dict]:
+def run(path: Path, k_values=(1, 3, 5), in_play: bool = False) -> tuple[list[dict], dict]:
+    """`in_play` limits each search to the documents in play for its question
+    (its `in_play`, else the spec's), as Claude does once it knows which
+    expansions are on the table; otherwise every installed document is searched."""
     spec = yaml.safe_load(path.read_text())
     db = store.connect()
     rows = []
     for q in spec["questions"]:
-        res = store.search(db, spec["game"], q["question"], edition=spec["edition"], max_results=max(k_values))
+        documents = q.get("in_play", spec.get("in_play")) if in_play else None
+        res = store.search(db, spec["game"], q["question"], edition=spec["edition"], max_results=max(k_values),
+                           documents=documents)
         got = [" > ".join(r["section_path"]) for r in res.get("results", [])]
         row = {"id": q["id"], "category": q["category"], "found": res["found"], "got": got, "expected": q["sections"]}
         if q["category"] == "not_addressed":
@@ -83,10 +88,12 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("spec", nargs="?", default=str(Path(__file__).with_name("catan_2020.yaml")))
     ap.add_argument("--misses", action="store_true", help="list each failed question")
+    ap.add_argument("--in-play", action="store_true",
+                    help="search only the documents in play for each question (its `in_play`, else the spec's)")
     args = ap.parse_args()
 
     try:
-        rows, summary = run(Path(args.spec))
+        rows, summary = run(Path(args.spec), in_play=args.in_play)
     except store.LookupError_ as e:
         print(f"error: {e}", file=sys.stderr)
         return 1

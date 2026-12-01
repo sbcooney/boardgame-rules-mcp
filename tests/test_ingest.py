@@ -188,3 +188,45 @@ def test_downloads_trust_the_os_store_unless_a_bundle_is_chosen(monkeypatch):
     monkeypatch.setenv("SSL_CERT_FILE", "/etc/ssl/company-proxy.pem")
     context = ingest._ssl_context()
     assert isinstance(context, ssl.SSLContext) and not isinstance(context, truststore.SSLContext)
+
+
+def test_optional_documents_install_only_when_named(game, monkeypatch, tmp_path):
+    # Nobody gets asked about an expansion they don't own; once added, re-adding the game keeps it.
+    source, installed = game
+    source.write_bytes(b"good")
+    rules = manifest.load()["demo"]["editions"]["1"]["docs"][0]
+    expansion_source = tmp_path / "expansion.pdf"
+    expansion_source.write_bytes(b"more")
+    expansion = {"id": "expansion", "title": "Expansion", "optional": True, "url": expansion_source.as_uri(),
+                 "sha256": hashlib.sha256(b"more").hexdigest()}
+    monkeypatch.setattr(manifest, "load", lambda: {"demo": {"editions": {"1": {"docs": [rules, expansion]}}}})
+    monkeypatch.setattr(ingest, "extract_lines", lambda path, hints: [])
+    logged = []
+    assert [r["doc"] for r in ingest.add("demo", log=logged.append)] == ["Rules"]
+    assert any("Not installed: 'Expansion' (optional" in m and "--doc expansion" in m for m in logged)
+    assert [r["doc"] for r in ingest.add("demo", doc_id="expansion", log=lambda m: None)] == ["Expansion"]
+    logged.clear()
+    assert [r["doc"] for r in ingest.add("demo", log=logged.append)] == ["Rules", "Expansion"]
+    assert not any("Not installed" in m for m in logged)
+
+
+def test_a_file_without_a_document_isnt_taken_for_the_base_rulebook(game, monkeypatch, tmp_path):
+    # `bgrules add wyrmspan --file Wyr_DA_Rulebook_r10.pdf`: which document is it?
+    rules = manifest.load()["demo"]["editions"]["1"]["docs"][0]
+    expansion = {"id": "expansion", "title": "Expansion", "optional": True, "url": "https://example.com/x.pdf", "sha256": "0" * 64}
+    monkeypatch.setattr(manifest, "load", lambda: {"demo": {"editions": {"1": {"docs": [rules, expansion]}}}})
+    with pytest.raises(ingest.IngestError, match=r"several documents \['rules', 'expansion'\]; say which one"):
+        ingest.add("demo", file=str(other_pdf(tmp_path / "x.pdf")), log=lambda m: None)
+
+
+def test_an_optional_document_to_download_by_hand_gives_its_page(game, monkeypatch):
+    source, _ = game
+    source.write_bytes(b"good")
+    rules = manifest.load()["demo"]["editions"]["1"]["docs"][0]
+    plots = {"id": "plots", "title": "Plots", "optional": True, "source": "user_supplied", "download_page": "https://example.com/files"}
+    monkeypatch.setattr(manifest, "load", lambda: {"demo": {"editions": {"1": {"docs": [rules, plots]}}}})
+    monkeypatch.setattr(ingest, "extract_lines", lambda path, hints: [])
+    logged = []
+    ingest.add("demo", log=logged.append)
+    note = next(m for m in logged if m.startswith("Not installed: 'Plots'"))
+    assert "download it from https://example.com/files, then run:" in note and "--doc plots --file" in note

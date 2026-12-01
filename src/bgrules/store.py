@@ -381,8 +381,22 @@ def _fts_any(words: list[str]) -> str:
     return " OR ".join(f'"{w}"' for w in words)
 
 
-def search(db: sqlite3.Connection, game: str, query: str, edition: str | None = None, max_results: int = 5) -> dict:
+def search(db: sqlite3.Connection, game: str, query: str, edition: str | None = None, max_results: int = 5,
+           documents: list[str] | None = None) -> dict:
+    """Ranked passages for a question, from one edition. `documents` (doc ids such
+    as "rulebook") limits the search to those documents: leaving out an installed
+    expansion that isn't in play. None searches every installed document."""
     edition = resolve_edition(db, game, edition)
+    only = ""
+    params: tuple = ()
+    if documents is not None:
+        installed = [r["doc_id"] for r in db.execute("SELECT doc_id FROM docs WHERE game=? AND edition=?", (game, edition))]
+        unknown = [d for d in documents if d not in installed]
+        if unknown or not documents:
+            raise LookupError_(f"No document {unknown or documents!r} installed for {game} {edition}. Installed: {installed}")
+        only = (f" AND citation_id IN (SELECT citation_id FROM passages WHERE game=? AND edition=? "
+                f"AND doc_id IN ({','.join('?' * len(documents))}))")
+        params = (game, edition, *documents)
     terms = query_terms(query)
     if not terms:
         return {"found": False, "game": game, "edition": edition, "reason": "Query has no searchable words.", "results": []}
@@ -390,8 +404,8 @@ def search(db: sqlite3.Connection, game: str, query: str, edition: str | None = 
     groups = expand_terms(game, terms)
     t = fts_table(game, edition)
     rows = db.execute(
-        f"SELECT citation_id, bm25({t}, 4.0, 1.0) AS score FROM {t} WHERE {t} MATCH ? ORDER BY score LIMIT ?",
-        (_fts_any([w for g in groups for w in g]), CANDIDATES),
+        f"SELECT citation_id, bm25({t}, 4.0, 1.0) AS score FROM {t} WHERE {t} MATCH ?{only} ORDER BY score LIMIT ?",
+        (_fts_any([w for g in groups for w in g]), *params, CANDIDATES),
     ).fetchall()
 
     scored = []
@@ -408,10 +422,10 @@ def search(db: sqlite3.Connection, game: str, query: str, edition: str | None = 
     results = []
     for coverage, _, cid in scored[:max_results]:
         row = db.execute("SELECT * FROM passages WHERE citation_id=?", (cid,)).fetchone()
-        results.append({**citation(db, row), "coverage": round(coverage, 2)})
+        results.append({**citation(db, row), "document_id": row["doc_id"], "coverage": round(coverage, 2)})
 
     found = bool(results) and results[0]["coverage"] >= MIN_COVERAGE
-    out = {"found": found, "game": game, "edition": edition, "query_terms": terms}
+    out = {"found": found, "game": game, "edition": edition, **({"documents": documents} if documents is not None else {}), "query_terms": terms}
     if found:
         out["results"] = [r for r in results if r["coverage"] >= MIN_COVERAGE]
     else:
@@ -546,6 +560,7 @@ def get_section(db: sqlite3.Connection, section_id: str) -> dict:
         "game": sec["game"],
         "edition": sec["edition"],
         "document": doc["title"],
+        "document_id": sec["doc_id"],
         "source_type": doc["source_type"] or "rulebook",
         "section_path": json.loads(sec["path"]),
         "printed_page_start": printed_page(doc, sec["page_start"], _span_x(spans, sec["page_start"])),

@@ -2,11 +2,15 @@
 #
 # Same format as catan_2020.yaml: short rulings in our own words, checked
 # against the indexed rulebook text, and the sections that settle each one.
-# Meadow has no synonym list, so `vocab` is untouched by one.
+# Meadow has no synonym list, so `vocab` is untouched by one. The `guide`
+# questions are about The Adventure Book expansion and need it installed;
+# `in_play` says which documents a player would have on the table (used by
+# `retrieval.py --in-play`).
 game: meadow
 edition: "1st"
 game_name: Meadow
-edition_desc: base game rulebook (first edition, 2021)
+edition_desc: base game rulebook (first edition, 2021) and The Adventure Book expansion
+in_play: [rulebook]
 
 core: [
   me-rounds, me-first-player, me-ground-max, me-tie, me-halfway,
@@ -218,3 +222,113 @@ questions:
     question: Is there a time limit for each turn?
     answer: The rulebook doesn't address turn time limits.
     sections: []
+
+  # ---- guide: The Adventure Book expansion -----------------------------
+  - id: ab-weather-same-roll
+    category: guide
+    question: "In the weather hike, what if both weather indicator rolls come up the same?"
+    answer: "Roll again for the second (rainy) indicator until it differs: the two indicators can't share a space."
+    sections: ["Hike 1. Beginning > Rules of the Hike > Start of the Round"]
+    in_play: [rulebook, adventure-book]
+  - id: ab-weather-both-tracks
+    category: guide
+    question: "If I take a card that's in line with both the sunny and the rainy indicator, do I move on both weather tracks?"
+    answer: "No, you choose only 1 of the two weather tracks."
+    sections: ["Hike 1. Beginning > Rules of the Hike > Getting Weather Cards"]
+    in_play: [rulebook, adventure-book]
+  - id: ab-weather-per-landscape
+    category: guide
+    question: "Can I put two weather cards under the same landscape card?"
+    answer: "No, only one weather card per landscape card."
+    sections: ["Hike 1. Beginning > Rules of the Hike > Playing Weather Cards"]
+    in_play: [rulebook, adventure-book]
+  - id: ab-bridges-score
+    category: guide
+    question: "How is the final score counted in the Bridges hike?"
+    answer: "Each side of the stream board is scored separately and you keep the lower side, plus flipped bridge tokens and bonus tokens."
+    sections: ["Hike 2. Bridges > End of the Hike"]
+    in_play: [rulebook, adventure-book]
+  - id: ab-bridges-hike-card
+    category: guide
+    question: "When do I get one of the extra hike cards in Bridges?"
+    answer: "When you flip your second bridge token, whichever tokens they are."
+    sections: ["Hike 2. Bridges > Rules of the Hike > Hike Cards"]
+    in_play: [rulebook, adventure-book]
+  - id: ab-windmill-two-cards
+    category: guide
+    question: "On the Windmills trail, if I play 2 cards with one action, can I move my marker twice?"
+    answer: "No. You may move your player marker only 1 time, even if the symbols would allow 2."
+    sections: ["Hike 3. Windmills > Rules of the Hike > Moving Player Marker on the Trail Tokens"]
+    in_play: [rulebook, adventure-book]
+  - id: ab-windmill-skip-blades
+    category: guide
+    question: "If my marker skips ahead past two trail tokens, how many windmill blade tokens do I flip?"
+    answer: "Only 1."
+    sections: ["Hike 3. Windmills > Rules of the Hike > Turning Windmill Blade Tokens"]
+    in_play: [rulebook, adventure-book]
+  - id: ab-balloon-stopover
+    category: guide
+    question: "Does a balloon stopover count as moving my marker?"
+    answer: "No. You do it before or after a single movement."
+    sections: ["Hike 4. Balloons > Adventure Book Actions > Stopover"]
+    in_play: [rulebook, adventure-book]
+  - id: ab-compass-turn
+    category: guide
+    question: "How far does the compass rose turn at the end of a round in the Balloons hike?"
+    answer: "Exactly 90 degrees, clockwise or counterclockwise as the symbol under the furthest player marker shows."
+    sections: ["Hike 4. Balloons > Adventure Book Actions > End of Round and Compass Movement"]
+    in_play: [rulebook, adventure-book]
+  - id: ab-tower-first-round
+    category: guide
+    question: "Do we place a tower token in the first round of the Observation Tower hike?"
+    answer: "No, skip that step in round 1; it starts in round 2."
+    sections: ["Hike 5. Observation Tower > Rules of the Hike > At the Start of Each Round"]
+    in_play: [rulebook, adventure-book]
+  - id: ab-binoculars-twice
+    category: guide
+    question: "Can I take the same binoculars action twice with a special path token?"
+    answer: "No. Two binoculars actions must be different."
+    sections: ["Hike 5. Observation Tower > Rules of the Hike > Binoculars"]
+    in_play: [rulebook, adventure-book]
+  - id: ab-horizon-five
+    category: guide
+    question: "What is a 5-point horizon token worth if I don't have its symbols at the end?"
+    answer: "2 points."
+    sections: ["Hike 5. Observation Tower > Rules of the Hike > Binoculars"]
+    in_play: [rulebook, adventure-book]
+  - id: ab-cave-same-painting
+    category: guide
+    question: "Can I collect two cave paintings with the same design?"
+    answer: "No, you can't have more than 1 painting of the same design."
+    sections: ["Hike 6. the Cave > Adventure Book Actions"]
+    in_play: [rulebook, adventure-book]
+  - id: ab-campfire
+    category: guide
+    question: "Do we still use the campfire board with the adventure book?"
+    answer: "No. The adventure book replaces it; leave it in the box."
+    sections: ["Common Components > Adventure Book"]
+    in_play: [rulebook, adventure-book]
+  - id: ab-downstream
+    category: guide
+    question: "Can the Adventure Book be combined with Downstream?"
+    answer: "No. Its new cards can be added to later games, with Downstream too, but the hikes are for the base game only."
+    sections: ["Introduction"]
+    in_play: [rulebook, adventure-book]
+  - id: ab-hiking-tie
+    category: guide
+    question: "Who wins the hiking mode campaign if two players have the same stars?"
+    answer: "The players share victory."
+    sections: ["Hiking Mode"]
+    in_play: [rulebook, adventure-book]
+  - id: ab-solo-rover-goal
+    category: guide
+    question: "Playing the first hike solo, how does Rover fulfil goals?"
+    answer: "At the end of each round, if the top card of Rover's deck shows 1 of a goal's 2 symbols, Rover's lowest bonus token goes on the goal's first free space."
+    sections: ["Solo Variant > Hike 1. the Beginning"]
+    in_play: [rulebook, adventure-book]
+  - id: ab-solo-single-win
+    category: guide
+    question: "Playing a single hike solo, when do I beat Rover?"
+    answer: "With 3 or more stars."
+    sections: ["Solo Variant > Points and"]
+    in_play: [rulebook, adventure-book]

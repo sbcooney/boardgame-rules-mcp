@@ -236,14 +236,23 @@ def _add(game: str, edition: str | None, file: str | None, doc_id: str | None, l
         log(f"Warning: {game} {edition} hasn't been checked yet; citations may be incomplete or out of order.")
     docs = editions[edition]["docs"]
     doc_ids = [d["id"] for d in docs]
+    db = store.connect()
+    not_added = []  # optional documents (expansions, solo rules) left out because they weren't named
     if doc_id is not None:
         if doc_id not in doc_ids:
             raise IngestError(f"Unknown document {doc_id!r} for {game} {edition}. Known: {doc_ids}")
         docs = [d for d in docs if d["id"] == doc_id]
-    if file and len(docs) > 1:
+    elif file and len(docs) > 1:
+        # Checked against every document, optional ones too: an expansion's PDF
+        # mustn't be taken for the base rulebook.
         raise IngestError(f"{game} {edition} has several documents {doc_ids}; say which one this file is (--doc, or add_game's document).")
+    else:
+        # An optional document is installed only when named, so nobody is asked about an
+        # expansion they don't own; one already installed is re-indexed with the rest.
+        installed = {r["doc_id"] for r in db.execute("SELECT doc_id FROM docs WHERE game=? AND edition=?", (game, edition))}
+        not_added = [d for d in docs if d.get("optional") and d["id"] not in installed]
+        docs = [d for d in docs if d not in not_added]
 
-    db = store.connect()
     report = []
     missing = []  # documents users must download themselves, not supplied this time
     for doc in docs:
@@ -353,6 +362,13 @@ def _add(game: str, edition: str | None, file: str | None, doc_id: str | None, l
         raise IngestError(f"{game} {edition}: " + "\n".join(missing))
     for note in missing:
         log(f"Skipped {note}")
+    for doc in not_added:
+        if doc.get("url"):
+            how = f"`bgrules add {game} --doc {doc['id']}`, or add_game with document=\"{doc['id']}\"."
+        else:
+            where = f"download it from {doc['download_page']}, " if doc.get("download_page") else "get the PDF yourself, "
+            how = where + supply_hint(game, edition, doc["id"])
+        log(f"Not installed: '{doc['title']}' (optional; document {doc['id']!r}). Add it only if you play with it: {how}")
 
     problems = store.check_amendments(db, game, edition)
     if problems:

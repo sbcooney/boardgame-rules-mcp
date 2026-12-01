@@ -204,6 +204,14 @@ def _char_key(c) -> tuple:
     return (round(c["x0"], 2), round(c["top"], 2), c["text"])
 
 
+def _stray_spaces(chars: list[dict]) -> set[tuple]:
+    """Spaces that start where a letter on the same line starts ("•  play" in
+    Meadow: The Adventure Book). Sorting by position can put one after its letter
+    and split the word ("p lay"); a word space never starts under a letter."""
+    starts = {(round(c["x0"], 1), round(c["top"])) for c in chars if c["text"].strip()}
+    return {_char_key(c) for c in chars if not c["text"].strip() and (round(c["x0"], 1), round(c["top"])) in starts}
+
+
 def _is_full_width(line: dict, mid: float) -> bool:
     """True for a line that runs across the gutter, as opposed to two column
     lines that merely sit at the same height (those have a wide gap at mid)."""
@@ -553,8 +561,11 @@ def extract_lines(pdf_path: str, hints: dict) -> list[Line]:
             # Text positioned outside the page (layout spill-over from a facing
             # page) or cut off by its crop box is invisible in print: never index it.
             crop = _crop_box(page)
-            page = page.within_bbox(page.bbox).dedupe_chars().filter(
-                lambda obj, crop=crop: keep(obj) and (obj["object_type"] != "char" or _in_crop(obj, crop)))
+            page = page.within_bbox(page.bbox).dedupe_chars()
+            stray = _stray_spaces(page.chars)
+            page = page.filter(
+                lambda obj, crop=crop, stray=stray: keep(obj) and (
+                    obj["object_type"] != "char" or (_in_crop(obj, crop) and _char_key(obj) not in stray)))
             if layout_for(page_no) == "table":
                 by_page[page_no] = table_lines(page, page_no)
             else:
@@ -1047,6 +1058,21 @@ def build_sections(lines: list[Line], parts: list[dict] | None = None, preamble_
     sends a line left of the current heading's column back to the section
     headed above it there (see _column_home)."""
     parts = parts or []
+    # A part title set on two lines ("Hike 1." over "Beginning") is one title.
+    # Joined before the loop, so a title repeated atop a later page is still
+    # recognised as a running header.
+    full_titles: dict[int, str] = {}  # id of a title's first line -> the whole title
+    title_rest: set[int] = set()  # ids of the lines that continue a title
+    head = None
+    for prev, ln in zip([None, *lines], lines):
+        if (prev is not None and prev.is_part and ln.is_part and prev.page == ln.page and prev.column == ln.column
+                and 0 <= ln.bbox[1] - prev.bbox[3] < prev.bbox[3] - prev.bbox[1]):
+            full_titles[id(head)] += f" {ln.text}"
+            title_rest.add(id(ln))
+        elif ln.is_part:
+            head = ln
+            full_titles[id(ln)] = ln.text
+    new_part = False
     part = parts[0]["name"] if parts else None
     # Words the rulebook spells whole: a line-break hyphen inside one of them is dropped.
     join_words = frozenset(w.lower() for ln in lines for w in re.findall(r"[A-Za-z]+", ln.text))
@@ -1061,8 +1087,13 @@ def build_sections(lines: list[Line], parts: list[dict] | None = None, preamble_
         if ln.is_part:
             # A page title ("BIRD POWERS"): the sections after it sit under it.
             # The same title atop a later page is a running header: skip it.
-            name = normalize_heading(ln.text)
-            if name != part:
+            if id(ln) in title_rest:
+                if new_part:
+                    current.heading_lines.append(ln)
+                continue
+            name = normalize_heading(full_titles.get(id(ln), ln.text))
+            new_part = name != part
+            if new_part:
                 part = name
                 current = Section(heading=name, page_start=ln.page, heading_lines=[ln])
                 sections.append(current)

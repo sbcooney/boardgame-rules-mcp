@@ -10,6 +10,11 @@
 # title says where they came from so citations show it. `source_type: errata` documents can
 # `amend` a rulebook section; answers then give both the printed and the changed rule.
 #
+# optional: true marks a document that applies only when players use it: an
+# expansion or solo rulebook. It's installed only when named (`--doc <id>`),
+# searches can leave it out (`documents`), and Claude asks once whether it's
+# in play. Appendices, guides and errata that always apply aren't optional.
+#
 # extraction hints (from the M0 spike):
 #   columns:       text columns per page; extract each separately, or lines
 #                  from side-by-side columns get interleaved
@@ -256,6 +261,42 @@ wyrmspan:
             # Rules text 10pt. Dropped: card and icon text, which is much smaller.
             body_fonts: [AcuminProCond, Amarante-Regular]
             body_size: [8.9, 10.1]
+        - id: automa
+          title: Automa Solo Rulebook (r6)
+          optional: true
+          # The same official folder as the rulebook, by this path within it.
+          url: https://www.dropbox.com/scl/fo/ulyfze69rb24tsgip7mn7/h/Wyrmspan/Wyr_AutomaRulebook_r6_PF.pdf?rlkey=ha4lz6kvkwmjaglah0lwtzjto&dl=1
+          sha256: e6327e04d78de6f746476d911d0048f8a08d2f5938d1896d38116d8cc2eabde0
+          extraction:
+            layout: boxes  # same layout and type as the rulebook
+            content_pages: [1, 7]  # page 8 is credits
+            heading_fonts:
+              - {name: Amarante-Regular, min_size: 14.5, max_size: 15.5, part: true}
+              - {name: Amarante-Regular, min_size: 10.9, max_size: 11.1}
+            subheadings:
+              - {pattern: "^(?!•|NOTE|IMPORTANT|DESIGNER)", fonts: [Amarante-Regular], min_size: 8.9, max_size: 9.1}
+            body_fonts: [AcuminProCond, Amarante-Regular]
+            body_size: [8.9, 10.1]
+        - id: dragon-academy
+          title: Dragon Academy Expansion Rulebook (r10)
+          optional: true
+          url: https://www.dropbox.com/scl/fo/ulyfze69rb24tsgip7mn7/h/Wyrmspan/Dragon%20Academy%20Expansion/Wyr_DA_Rulebook_r10.pdf?rlkey=ha4lz6kvkwmjaglah0lwtzjto&dl=1
+          sha256: 399abcab3ea7c9096500c6dfee0e9d6e1ec4141df978db2972b99d790784c3c2
+          extraction:
+            layout:  # same layout and type as the rulebook, and a table of guild powers
+              - {pages: [1, 4], layout: boxes}
+              - {pages: [5, 5], layout: table}  # guild | ability | explanation
+              - {pages: [6, 7], layout: boxes}
+            table: {column_bounds: [118, 197], title_columns: [0]}
+            skip_text: ['^(DRAGON ABILITY|DRAGON GUILD TILE|ABILITY OR CONCEPT|EXPLANATION|GUILD TILE OR CONCEPT|HEPU|HEPU AGGRESSVE)$']  # table titles; card labels
+            content_pages: [1, 7]  # page 8 is help links
+            heading_fonts:
+              - {name: Amarante-Regular, min_size: 14.5, max_size: 15.5, part: true}
+              - {name: Amarante-Regular, min_size: 10.9, max_size: 11.1}
+            subheadings:
+              - {pattern: "^(?!•|NOTE|IMPORTANT|DESIGNER)", fonts: [Amarante-Regular], min_size: 8.9, max_size: 9.1}
+            body_fonts: [AcuminProCond, Amarante-Regular]
+            body_size: [8.9, 10.1]
 
 spirit-island:
   name: Spirit Island
@@ -411,6 +452,7 @@ villainous:
         # base rules and add "Mixing Games" (4+ players, combining boxes).
         - id: evil-comes-prepared-instructions
           title: "Evil Comes Prepared Instructions (Ravensburger PDF via BoardGameGeek)"
+          optional: true  # rules for mixing boxes: only when playing with this set
           source: user_supplied  # DVE2_Instructions_60001837_Pages_Nobleed_USe01.pdf
           download_page: https://boardgamegeek.com/filepage/184304/disney-villainous-evil-comes-prepared-villains-gui
           expected_sha256: 559cdf39442bebff80588e32432ba825c9d24f03c57a8c995cbb6c9a32cf8371
@@ -438,6 +480,7 @@ villainous:
         # Despicable Plots (Lady Tremaine, Gaston, Horned King): later "EN02" files.
         - id: despicable-plots-instructions
           title: "Despicable Plots Instructions (Ravensburger PDF via BoardGameGeek)"
+          optional: true
           source: user_supplied  # DVE4_Instructions_EN02.pdf
           download_page: https://boardgamegeek.com/boardgame/331050/disney-villainous-despicable-plots/files
           expected_sha256: 4536db069d1b6353cedd063f27e4afe5bce21c42d893c8ab7d286afa45ef8675
@@ -640,3 +683,28 @@ meadow:
             body_fonts: [Cambria, HVDBodedo]
             body_size: [5.5, 14.2]
             captions: [{name: Cambria, min_size: 73, max_size: 75}]  # the intro's drop cap "I"
+        - id: adventure-book
+          title: "The Adventure Book (expansion rulebook)"
+          optional: true
+          # Rebel's file server, as linked on Rebel's rules page for the expansion. No
+          # English Downstream rulebook is published there (only the card pack's sheet).
+          url: https://files.rebel.pl/files/instrukcje/Rebel-Studio-MEADOW-rulebook_EN.pdf
+          sha256: b480e2afaf3c50d82ebe8ebf6352ea057ae688c6af3a87a345af868f1b181e10
+          extraction:
+            layout:
+              - {pages: [2, 12], layout: columns}
+              - {pages: [13, 13], layout: boxes}  # Hike 3's setup steps run across the gutter
+              - {pages: [14, 29], layout: columns}
+            columns: 2
+            content_pages: [2, 29]  # page 1 is the cover; pages 30-32 index the cards' nature facts
+            heading_fonts:
+              # Hike titles, set at a slight tilt on two lines ("Hike 1." over "Beginning").
+              - {name: HVDBodedo, min_size: 18.2, max_size: 18.6, part: true}
+              - {name: HVDBodedo, min_size: 22.2, max_size: 22.6, part: true}
+              - {name: HVDBodedo, min_size: 18.0, max_size: 18.0}  # "Rules of the Hike"
+              - {name: HVDBodedo, min_size: 20.05, max_size: 20.3}  # the solo variant's "Hike 1. The Beginning"
+            subheadings:
+              - {pattern: '.', fonts: [Cambria-Bold], min_size: 12.8, max_size: 13.2}  # "Getting Weather Cards"
+            body_fonts: [Cambria]
+            body_size: [8.5, 14.2]  # rules 11pt, examples 10pt, each hike's intro 12pt
+            captions: [{name: Cambria, min_size: 73, max_size: 75}, {name: HVDBodedo, min_size: 33, max_size: 34}]  # drop caps

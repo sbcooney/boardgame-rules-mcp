@@ -36,7 +36,7 @@ from pathlib import Path
 
 import yaml
 
-from bgrules import store
+from bgrules import manifest, store
 
 ROOT = Path(__file__).resolve().parent
 RESULTS = ROOT / "results"
@@ -241,9 +241,15 @@ def main() -> int:
     try:
         for q in questions:
             for cond in conditions:
-                key = sha(q["question"], system, cond, args.model, (SERVER_TOOLS, server_fingerprint) if cond == "server" else None)
+                # The players have already said which optional rulebooks are on the table (see `in_play`).
+                # Only for server runs that have an optional rulebook in play: other prompts, and their cached answers, stay as they were.
+                in_play = q.get("in_play", spec.get("in_play")) or []
+                optional = manifest.optional_docs(spec["game"], spec["edition"])
+                q_system = system + (f"\nThe players are using these rulebooks: {', '.join(in_play)}."
+                                     if cond == "server" and optional & set(in_play) else "")
+                key = sha(q["question"], q_system, cond, args.model, (SERVER_TOOLS, server_fingerprint) if cond == "server" else None)
                 cache = RESULTS / cond / f"{q['id']}-{key}.json"
-                cmd = claude_cmd(q["question"], system, cond, mcp_config, args.model)
+                cmd = claude_cmd(q["question"], q_system, cond, mcp_config, args.model)
                 if args.dry_run:
                     print(f"[{cond}] {q['id']}: " + " ".join(repr(c) if " " in c or not c else c for c in cmd))
                     continue
