@@ -241,9 +241,12 @@ def main() -> int:
     try:
         for q in questions:
             for cond in conditions:
-                key = sha(q["question"], system, cond, args.model, (SERVER_TOOLS, server_fingerprint) if cond == "server" else None)
+                # The players have already said which optional rulebooks are on the table (see `in_play`).
+                in_play = q.get("in_play", spec.get("in_play"))
+                q_system = system + (f"\nThe players are using these rulebooks: {', '.join(in_play)}." if in_play else "")
+                key = sha(q["question"], q_system, cond, args.model, (SERVER_TOOLS, server_fingerprint) if cond == "server" else None)
                 cache = RESULTS / cond / f"{q['id']}-{key}.json"
-                cmd = claude_cmd(q["question"], system, cond, mcp_config, args.model)
+                cmd = claude_cmd(q["question"], q_system, cond, mcp_config, args.model)
                 if args.dry_run:
                     print(f"[{cond}] {q['id']}: " + " ".join(repr(c) if " " in c or not c else c for c in cmd))
                     continue

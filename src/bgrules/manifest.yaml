@@ -683,3 +683,28 @@ meadow:
             body_fonts: [Cambria, HVDBodedo]
             body_size: [5.5, 14.2]
             captions: [{name: Cambria, min_size: 73, max_size: 75}]  # the intro's drop cap "I"
+        - id: adventure-book
+          title: "The Adventure Book (expansion rulebook)"
+          optional: true
+          # Rebel's file server, as linked on Rebel's rules page for the expansion. No
+          # English Downstream rulebook is published there (only the card pack's sheet).
+          url: https://files.rebel.pl/files/instrukcje/Rebel-Studio-MEADOW-rulebook_EN.pdf
+          sha256: b480e2afaf3c50d82ebe8ebf6352ea057ae688c6af3a87a345af868f1b181e10
+          extraction:
+            layout:
+              - {pages: [2, 12], layout: columns}
+              - {pages: [13, 13], layout: boxes}  # Hike 3's setup steps run across the gutter
+              - {pages: [14, 29], layout: columns}
+            columns: 2
+            content_pages: [2, 29]  # page 1 is the cover; pages 30-32 index the cards' nature facts
+            heading_fonts:
+              # Hike titles, set at a slight tilt on two lines ("Hike 1." over "Beginning").
+              - {name: HVDBodedo, min_size: 18.2, max_size: 18.6, part: true}
+              - {name: HVDBodedo, min_size: 22.2, max_size: 22.6, part: true}
+              - {name: HVDBodedo, min_size: 18.0, max_size: 18.0}  # "Rules of the Hike"
+              - {name: HVDBodedo, min_size: 20.05, max_size: 20.3}  # the solo variant's "Hike 1. The Beginning"
+            subheadings:
+              - {pattern: '.', fonts: [Cambria-Bold], min_size: 12.8, max_size: 13.2}  # "Getting Weather Cards"
+            body_fonts: [Cambria]
+            body_size: [8.5, 14.2]  # rules 11pt, examples 10pt, each hike's intro 12pt
+            captions: [{name: Cambria, min_size: 73, max_size: 75}, {name: HVDBodedo, min_size: 33, max_size: 34}]  # drop caps

@@ -38,7 +38,8 @@ When answering a rules question:
   it and ask, or offer the likely rulebook term as a possibility. Don't assume what they meant.
 - Rules differ between editions; always state which edition you are citing.
 - Expansion and solo rulebooks (`optional` in list_games) apply only when in play. When one is installed and the
-  player hasn't said, ask once whether they're using it, then pass search_rules' `documents` accordingly. Say so
+  player hasn't said, ask once whether they're using it before giving a ruling, then pass search_rules' `documents`
+  accordingly. Say so
   when a rule comes from an expansion (`from_optional_document`), not only in the citation.
 - Copy quotes exactly from `quote`. If you shorten or splice a quote, check it with verify_quote first.
 - Show the user the rule itself: once you know which passage your answer rests on, call show_passage for it,
@@ -258,8 +259,9 @@ def _mark_optional(result: dict, documents: list[str] | None) -> dict:
 OPTIONAL_DOCUMENTS_NOTE = (
     "This game has optional rulebooks installed: {titles}. Their rules apply only when that expansion or solo mode "
     "is in play, and they can change base rules. If the player hasn't said whether they're using them, ask once "
-    "before answering (\"Are you playing with {example}?\"), then keep to their answer for the rest of the "
-    "conversation: search again with `documents` set to the base documents {required} plus the optional ones in play. "
+    "(\"Are you playing with {example}?\") and wait for the reply before giving any ruling: a base-game answer can be "
+    "wrong for a table playing with an expansion. Then keep to their answer for the rest of the conversation: search "
+    "again with `documents` set to the base documents {required} plus the optional ones in play. "
     "When a rule you rely on is `from_optional_document`, say in the answer which expansion it comes from."
 )
 

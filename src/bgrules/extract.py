@@ -171,7 +171,8 @@ def normalize_heading(text: str) -> str:
 
     def fix(m: re.Match) -> str:
         word = m.group(0)
-        if m.start() > 0 and word.lower() in small:
+        starts_phrase = m.start() == 0 or m.string[:m.start()].rstrip().endswith((".", ":"))  # "Hike 6. The Cave"
+        if not starts_phrase and word.lower() in small:
             return word.lower()
         return word.capitalize()
 
@@ -202,6 +203,14 @@ def _matches(fontname: str, names: list[str]) -> bool:
 
 def _char_key(c) -> tuple:
     return (round(c["x0"], 2), round(c["top"], 2), c["text"])
+
+
+def _stray_spaces(chars: list[dict]) -> set[tuple]:
+    """Spaces that start where a letter on the same line starts ("•  play" in
+    Meadow: The Adventure Book). Sorting by position can put one after its letter
+    and split the word ("p lay"); a word space never starts under a letter."""
+    starts = {(round(c["x0"], 1), round(c["top"])) for c in chars if c["text"].strip()}
+    return {_char_key(c) for c in chars if not c["text"].strip() and (round(c["x0"], 1), round(c["top"])) in starts}
 
 
 def _is_full_width(line: dict, mid: float) -> bool:
@@ -553,8 +562,11 @@ def extract_lines(pdf_path: str, hints: dict) -> list[Line]:
             # Text positioned outside the page (layout spill-over from a facing
             # page) or cut off by its crop box is invisible in print: never index it.
             crop = _crop_box(page)
-            page = page.within_bbox(page.bbox).dedupe_chars().filter(
-                lambda obj, crop=crop: keep(obj) and (obj["object_type"] != "char" or _in_crop(obj, crop)))
+            page = page.within_bbox(page.bbox).dedupe_chars()
+            stray = _stray_spaces(page.chars)
+            page = page.filter(
+                lambda obj, crop=crop, stray=stray: keep(obj) and (
+                    obj["object_type"] != "char" or (_in_crop(obj, crop) and _char_key(obj) not in stray)))
             if layout_for(page_no) == "table":
                 by_page[page_no] = table_lines(page, page_no)
             else:
@@ -1062,6 +1074,13 @@ def build_sections(lines: list[Line], parts: list[dict] | None = None, preamble_
             # A page title ("BIRD POWERS"): the sections after it sit under it.
             # The same title atop a later page is a running header: skip it.
             name = normalize_heading(ln.text)
+            prev = current.heading_lines[-1] if current is not None and current.heading_lines else None
+            if (prev is not None and prev.is_part and not current.lines and prev.page == ln.page
+                    and prev.column == ln.column and 0 <= ln.bbox[1] - prev.bbox[3] < (prev.bbox[3] - prev.bbox[1])):
+                # A part title set on two lines ("Hike 1." over "Beginning"): one title.
+                part = current.heading = normalize_heading(f"{current.heading} {ln.text}")
+                current.heading_lines.append(ln)
+                continue
             if name != part:
                 part = name
                 current = Section(heading=name, page_start=ln.page, heading_lines=[ln])

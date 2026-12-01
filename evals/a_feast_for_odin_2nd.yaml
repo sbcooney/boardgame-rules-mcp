@@ -28,7 +28,7 @@ questions:
     category: lookup
     question: Do I get a new Viking every round?
     answer: Yes, in phase 1 of every round, including the first, you take the leftmost Viking from your Banquet Table.
-    sections: ["Course of Play > Phase 1: a New Viking"]
+    sections: ["Course of Play > Phase 1: A New Viking"]
   - id: fo-start-player
     category: lookup
     question: Who becomes start player for the next round?
@@ -119,7 +119,7 @@ questions:
     category: vocab
     question: Do I get an extra meeple each round?
     answer: Yes, a new Viking in phase 1 of every round.
-    sections: ["Course of Play > Phase 1: a New Viking"]
+    sections: ["Course of Play > Phase 1: A New Viking"]
 
   # ---- bgg: real players' questions from BoardGameGeek's Rules forum ----
   # Wording kept close to the thread title or opening post (thread id in the

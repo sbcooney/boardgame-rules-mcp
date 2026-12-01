@@ -244,3 +244,30 @@ def test_a_font_with_an_impossible_descent_keeps_its_lines_in_place(tmp_path, la
     baseline = 792 - 700
     top, bottom = lines[0].bbox[1], lines[0].bbox[3]
     assert top < baseline < bottom and bottom - baseline < 11 / 2
+
+
+def test_titles_capitalize_a_small_word_that_starts_a_phrase():
+    from bgrules.extract import normalize_heading
+
+    assert normalize_heading("PHASE 1: A NEW VIKING") == "Phase 1: A New Viking"
+    assert normalize_heading("hike 6. the cave") == "Hike 6. The Cave"
+    assert normalize_heading("rules of the hike") == "Rules of the Hike"
+
+
+def test_a_space_starting_under_a_letter_is_dropped():
+    # Meadow: The Adventure Book prints "•  play" with the second space at the p's position.
+    from bgrules.extract import _char_key, _stray_spaces
+
+    chars = [{"text": t, "x0": x, "top": 10.0} for t, x in [("•", 1.0), (" ", 6.0), (" ", 9.0), ("p", 9.0), ("l", 15.0)]]
+    assert _stray_spaces(chars) == {_char_key(chars[2])}
+
+
+def test_a_part_title_on_two_lines_is_one_part():
+    from bgrules.extract import Line, build_sections
+
+    def line(text, top, part=False):
+        return Line(text=text, page=4, column=0, bbox=(100.0, top, 200.0, top + 20), is_heading=part, is_part=part)
+
+    sections = build_sections([line("Hike 1.", 55, True), line("Beginning", 79, True), line("It's time for a hike.", 130),
+                               line("Components", 300, True), line("Adventure book.", 330)])
+    assert [s.heading for s in sections] == ["Hike 1. Beginning", "Components"]  # a part further down stays its own
