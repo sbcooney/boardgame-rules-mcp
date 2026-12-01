@@ -19,6 +19,7 @@ dependencies = [
     "pyobjc-framework-vision>=10 ; sys_platform == 'darwin'",
     "pypdfium2>=4.30",
     "pyyaml>=6.0",
+    "truststore>=0.10",
 ]
 
 [project.urls]

@@ -10,13 +10,19 @@ from bgrules import extract, ingest, manifest, server, store
 def make_pdf(path, pages, sizes=None, crop_inset=0, mediabox=None, cropbox=None):
     """A minimal PDF: each page is a list of (text, font, size) lines, top to bottom,
     each optionally with an x position, or (x, y) to place it anywhere.
-    Fonts: R (Helvetica) and B (Helvetica-Bold). `sizes` gives each page's
-    (width, height) (default 612 x 792). `crop_inset` sets a crop box that
-    far (in points) inside each page's edges; `mediabox` and `cropbox` give
-    every page's boxes exactly ([x0, y0, x1, y1]) instead."""
+    Fonts: R (Helvetica), B (Helvetica-Bold) and M (Cambria as Meadow's
+    rulebook declares it: a descent of -2.464 em, from Cambria Math's
+    metrics). `sizes` gives each page's (width, height) (default 612 x 792).
+    `crop_inset` sets a crop box that far (in points) inside each page's
+    edges; `mediabox` and `cropbox` give every page's boxes exactly
+    ([x0, y0, x1, y1]) instead."""
     objs = ["<< /Type /Catalog /Pages 2 0 R >>", None,
             "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
-            "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>"]
+            "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>",
+            f"<< /Type /Font /Subtype /Type1 /BaseFont /Cambria /FirstChar 32 /LastChar 126 "
+            f"/Widths [{' '.join(['500'] * 95)}] /FontDescriptor 6 0 R >>",
+            "<< /Type /FontDescriptor /FontName /Cambria /Flags 32 /FontBBox [-1475 -2464 2868 3117] "
+            "/ItalicAngle 0 /Ascent 3117 /Descent -2464 /CapHeight 667 /StemV 80 >>"]
     kids = []
     for n, lines in enumerate(pages):
         y, stream = 740, "BT\n"
@@ -32,7 +38,7 @@ def make_pdf(path, pages, sizes=None, crop_inset=0, mediabox=None, cropbox=None)
             cropbox = [crop_inset, crop_inset, w - crop_inset, h - crop_inset]
         crop = f"/CropBox [{' '.join(map(str, cropbox))}] " if cropbox else ""
         objs.append(f"<< /Type /Page /Parent 2 0 R /MediaBox [{media}] {crop}/Contents {len(objs)} 0 R "
-                    "/Resources << /Font << /R 3 0 R /B 4 0 R >> >> >>")
+                    "/Resources << /Font << /R 3 0 R /B 4 0 R /M 5 0 R >> >> >>")
         kids.append(f"{len(objs)} 0 R")
     objs[1] = f"<< /Type /Pages /Kids [{' '.join(kids)}] /Count {len(kids)} >>"
     out, offsets = b"%PDF-1.4\n", []

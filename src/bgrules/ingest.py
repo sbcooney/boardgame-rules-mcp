@@ -2,10 +2,14 @@
 
 import copy
 import hashlib
+import os
 import shutil
+import ssl
 import urllib.request
 from pathlib import Path
 from urllib.parse import urlparse
+
+import truststore
 
 from . import manifest, store
 from .extract import build_sections, default_hints, extract_lines
@@ -25,17 +29,27 @@ def sha256_of(path: Path) -> str:
 
 def download(url: str, dest: Path) -> None:
     dest.parent.mkdir(parents=True, exist_ok=True)
-    req = urllib.request.Request(url, headers={"User-Agent": "bgrules (board game rules indexer)"})
-    with urllib.request.urlopen(req, timeout=60) as resp, open(dest, "wb") as f:
+    with _open_url(url) as resp, open(dest, "wb") as f:
         shutil.copyfileobj(resp, f)
 
 
 MAX_PDF_BYTES = 200 * 1024 * 1024
 
 
+def _ssl_context() -> ssl.SSLContext:
+    """Certificates are checked against the operating system's trust store, as a
+    browser does. Python's default bundle can lag behind it: on macOS it lacks
+    DigiCert's TLS RSA4096 Root G5, which Rebel's file server (Meadow) chains to.
+    A bundle the user chose (SSL_CERT_FILE or SSL_CERT_DIR, e.g. a company
+    proxy's certificate) is used instead, since the OS store ignores those."""
+    if os.environ.get("SSL_CERT_FILE") or os.environ.get("SSL_CERT_DIR"):
+        return ssl.create_default_context()
+    return truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+
+
 def _open_url(url: str):
     req = urllib.request.Request(url, headers={"User-Agent": "bgrules (board game rules indexer)"})
-    return urllib.request.urlopen(req, timeout=60)
+    return urllib.request.urlopen(req, timeout=60, context=_ssl_context())
 
 
 def download_pdf(url: str, dest: Path) -> None:

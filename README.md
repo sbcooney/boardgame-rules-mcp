@@ -249,6 +249,7 @@ Prompts: `setup-game(game, players)` walks through setup and raises official cha
 | Tzolk'in: The Mayan Calendar | Rulebook from [Czech Games Edition](https://www.czechgames.com/games/tzolkin-the-mayan-calendar), downloaded automatically | `bgrules add tzolkin` |
 | A Feast for Odin | 2nd edition rulebook and appendix (every occupation card) from [Feuerland](https://www.feuerland-spiele.de/en), downloaded automatically. The almanac is Viking history, not rules, so it isn't indexed. | `bgrules add a-feast-for-odin` |
 | Sushi Roll | Rules of Play from [Gamewright](https://gamewright.com/product/Sushi-Roll), downloaded automatically. It's a fold-out sheet with no page numbers, so citations use the PDF's panels. | `bgrules add sushi-roll` |
+| Meadow (base game) | First-edition rulebook from [Rebel's product page](https://www.rebel.pl/gry-planszowe/meadow-2002838.html), downloaded automatically, including the five envelopes and the solo variant. Card symbols are printed as icons, so check the page image where a rule names one ("They give you the [icon] symbol"). | `bgrules add meadow` |
 
 Want another game? [Request it](https://github.com/sbcooney/boardgame-rules-mcp/issues/new?template=game-request.yml). Claude offers the same link when you ask about a game that isn't supported. Only games with an official, publisher-issued rulebook can be added.
 
@@ -383,6 +384,8 @@ Across all six, 39 of 49 players' questions (80%) find the settling section in t
 
 **Wyrmspan** ([`evals/wyrmspan_1st.yaml`](https://github.com/sbcooney/boardgame-rules-mcp/blob/main/evals/wyrmspan_1st.yaml)) has only the questions written from its rulebook so far: 31, with 68% at hit@1 and 100% at hit@5. It said "not found" for 2 of 4 unaddressed questions. A trial synonym list lowered hit@1 to 65% with no gain at hit@5, so it has none. Without players' questions, read these as an upper bound.
 
+**Meadow** ([`evals/meadow_1st.yaml`](https://github.com/sbcooney/boardgame-rules-mcp/blob/main/evals/meadow_1st.yaml)) also has only questions written from its rulebook: 35 answerable, with 80% at hit@1 and 89% at hit@5 (edge cases 14 of 14). The misses are mostly players' words the rulebook doesn't use ("bot" for Rover, "throw away" for discard): 1 of 4 such questions. It said "not found" for none of 4 unaddressed questions. It has no synonym list, since one built from these misses would only inflate the score. End-to-end, on its 14 core questions, answers with the server scored **96%** on ruling accuracy, against 17% from memory (where Claude mostly declined to answer, and invented a hand limit of 10). All 42 of the server answers' quotes are in the rulebook. The one zero was arguably the grader's: asked about a hand limit, the answer said the rulebook sets none and the players decide, as the server instructions ask.
+
 **Answers to the players' questions (end-to-end).** Asked through Claude with only this server, the 49 answerable forum questions scored **86%** on ruling accuracy (42 of 49 points, partial answers counting half), above search's 80% top-5 hit rate: when the first search misses, Claude searches again with the rulebook's words. All 3 questions the rulebook doesn't settle were answered "not covered". The main weakness was the opposite of guessing: in 5 of 49 answers Claude said the rulebook doesn't settle a question that a general rule does ("any 1 die on another player's conveyor belt" covers swapping back a die just taken). A new server instruction (a general rule settles the cases it covers; say "not covered" only when no rule does) fixed 2 of the 5 on a rerun, lifting the total to **89%**, and the 3 unsettled questions stayed "not covered". By game, before that fix: Sushi Roll 85%, Brass: Birmingham 75%, Tzolk'in 95%, Feast for Odin 94%, Disney Villainous 90%, Star Wars Villainous 75%. No quote was invented: the one of 222 that first failed the verbatim check was real Brass: Birmingham text that extraction had scrambled (words split off around inline icons); with that fixed, every quote passes.
 
 **Synonyms, tested honestly.** Writing synonyms from these same questions would only inflate the score, so they came from a separate development batch: 50 older Rules-forum threads per game (11 for Star Wars Villainous; Sushi Roll has only the 17 already used). Words players used there that the rulebook never does became synonyms: Brass: Birmingham "city" → location, "train" → rail, "boat" → canal; Tzolk'in "wheel" → gear, "spin" → advance; Feast for Odin "cow" → cattle, "flip" → turn, "upgrade" → exchange. The Villainous threads were about specific cards, not general vocabulary. **Effect on the test questions: none.** The misses are about meaning, not a fixed set of words ("feed your people" should find the Banquet Table; "win" should find each Villain's Objective), so a word list built without seeing them doesn't reach them. That points to semantic search, or to the model retrying with the rulebook's terms, rather than longer synonym lists.
@@ -412,6 +415,14 @@ A rulebook you add gets default extraction settings instead of hand-tuned ones. 
 | Disney Villainous | 70% | 55% | 55% |
 | Wingspan | 90% | 84% | 39% |
 | **All (348 questions)** | **86%** | **80%** | **41%** |
+
+Those defaults were worked out on the same games, so 80% is probably optimistic. Games added since are measured the same way before any tuning, as a fairer test ([#16](https://github.com/sbcooney/boardgame-rules-mcp/issues/16)):
+
+| Game | Tuned settings | Defaults | No settings |
+| --- | --- | --- | --- |
+| Meadow | 91% | 91% | 34% |
+
+Meadow's defaults were 89% before a fix it prompted: its Cambria font declares glyphs far deeper than they are (Cambria Math's metrics), which put each line's text box below the line itself, mixed bold headings into the text above them and placed highlights two lines low. Fonts with impossible metrics now get typical ones, for every rulebook.
 
 With no settings at all, a rulebook is one long section and its columns run together. The defaults find headings by size and weight (lines clearly larger than the body text, or bold, that read as titles rather than as part of a sentence) and read each text box separately. Disney Villainous loses the most: its headings start sentences ("**Ally** cards appear only in the Villain deck"), and three of its guides are image-only, read by OCR.
 

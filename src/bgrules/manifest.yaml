@@ -40,6 +40,9 @@
 #                  set large), all lowercase, or ending in a full stop. Part
 #                  of the default hints for rulebooks users add
 #                  (extract.default_hints)
+#   subheadings.min_share: share of a line's characters that must be in the
+#                  rule's fonts for it to start a subsection (default 0.5); lower
+#                  it for labels that share their line with a longer sentence
 #   table.title_columns: table columns joined into each record's subsection
 #                  title (a card's number, name and points)
 #
@@ -603,3 +606,37 @@ star-wars-villainous:
               - {pattern: '^[A-Z][a-z]', fonts: [BankGothicPro-BoldCond], min_size: 11.5, max_size: 12.5}  # "Zero-Strength Allies and Heroes"; all-caps lines are callouts
             body_fonts: [BankGothicPro]
             body_size: [6.5, 12.5]  # board and card labels are under 6pt
+
+meadow:
+  name: Meadow
+  editions:
+    "1st":
+      docs:
+        - id: rulebook
+          title: Rulebook
+          # Rebel's own file server, linked as the rulebook on Rebel's product page
+          # (https://www.rebel.pl/gry-planszowe/meadow-2002838.html). Not
+          # Rebel-Studio-MEADOW-rulebook_EN.pdf: despite its name, that is the
+          # Adventure Book expansion's rulebook.
+          url: https://files.rebel.pl/files/instrukcje/Meadow_EN_rulebook.pdf
+          sha256: e124085482c1668545cfb96dee76f3b6116f4038ff8dee0dd700b2dec0f01ec6
+          extraction:
+            layout:
+              - {pages: [2, 5], layout: boxes}  # intro, parts and the setup diagram
+              - {pages: [6, 15], layout: columns}  # two columns; boxes read titles side by side out of order
+            columns: 2
+            content_pages: [2, 15]  # page 1 is the cover; page 16 is a turn summary of rules given earlier
+            heading_fonts:
+              - {name: HVDBodedo, min_size: 17.5, max_size: 18.5, part: true}  # "Rules for Playing Cards"
+              - {name: HVDBodedo, min_size: 15.5, max_size: 17}  # "Credits", "Solo play components:"
+              - {name: Cambria-Bold, min_size: 12.8, max_size: 13.2}  # "Ground Cards"
+            subheadings:
+              # "Card has 2 or more requirements.", "ENVELOPE U – Big Encounters."; an envelope's
+              # label shares its line with the start of its text ("Open on the 24th of Decem-").
+              - {pattern: '^(Card |ENVELOPE )', fonts: [Cambria-Bold], min_size: 10.8, max_size: 11.2, min_share: 0.4}
+            skip_text: ['^\d+ \d+$']  # page numbers, printed as a spread's pair ("4 5")
+            # Rules 11pt, examples 10pt, solo scoring table 9pt, the intro and the "?" in
+            # headings 14pt, ordinal suffixes ("1st") 6pt.
+            body_fonts: [Cambria, HVDBodedo]
+            body_size: [5.5, 14.2]
+            captions: [{name: Cambria, min_size: 73, max_size: 75}]  # the intro's drop cap "I"

@@ -174,3 +174,17 @@ def test_installed_copy_of_a_user_supplied_document_is_reindexed(game, monkeypat
     monkeypatch.setattr(ingest, "extract_lines", lambda path, hints: extracted.append(path) or [])
     assert ingest.add("demo", log=lambda m: None)[0]["doc"] == "Rules"
     assert extracted == [str(installed)]
+
+
+def test_downloads_trust_the_os_store_unless_a_bundle_is_chosen(monkeypatch):
+    import ssl
+
+    import truststore
+
+    monkeypatch.delenv("SSL_CERT_FILE", raising=False)
+    monkeypatch.delenv("SSL_CERT_DIR", raising=False)
+    assert isinstance(ingest._ssl_context(), truststore.SSLContext)
+    # A company proxy's certificate, say: the OS store would ignore it.
+    monkeypatch.setenv("SSL_CERT_FILE", "/etc/ssl/company-proxy.pem")
+    context = ingest._ssl_context()
+    assert isinstance(context, ssl.SSLContext) and not isinstance(context, truststore.SSLContext)

@@ -222,3 +222,25 @@ def test_only_edges_the_crop_box_cuts_are_checked(tmp_path, layout):
                    cropbox=[0, -0.4, 612.4, 760])
     expected = [ln.text for ln in extract_lines(str(plain), {"layout": layout})]
     assert [ln.text for ln in extract_lines(str(cut), {"layout": layout})] == expected
+
+
+@pytest.mark.parametrize("layout", ["columns", "boxes"])
+def test_a_font_with_an_impossible_descent_keeps_its_lines_in_place(tmp_path, layout):
+    # Meadow's Cambria declares a descent of -2.46 em, which put every glyph's box
+    # below its own line: a bold heading then merged with the text line above it,
+    # and highlights sat two lines low.
+    from bgrules.extract import extract_lines
+    from test_own_rulebook import make_pdf
+
+    pdf = make_pdf(tmp_path / "rules.pdf", [[
+        ("Players take their turns in order.", "M", 11, 72, 700),
+        ("Player Turn", "B", 13, 72, 676),
+        ("During your turn, place a token.", "M", 11, 72, 655),
+    ]])
+    hints = {"layout": layout, "heading_fonts": [{"name": "Bold", "min_size": 12.5}], "body_size": [10, 12]}
+    lines = extract_lines(str(pdf), hints)
+    assert [(ln.text, ln.is_heading) for ln in lines] == [
+        ("Players take their turns in order.", False), ("Player Turn", True), ("During your turn, place a token.", False)]
+    baseline = 792 - 700
+    top, bottom = lines[0].bbox[1], lines[0].bbox[3]
+    assert top < baseline < bottom and bottom - baseline < 11 / 2
