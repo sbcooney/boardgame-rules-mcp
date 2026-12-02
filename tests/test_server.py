@@ -160,3 +160,31 @@ def test_search_labels_optional_documents_and_asks_what_is_in_play(tmp_path, mon
 
     installed = {d["doc_id"]: d.get("optional") for d in server.list_games()["installed"]}
     assert installed == {"rules": None, "academy": True}
+
+
+def test_reading_notes_go_with_results_quoting_their_document(tmp_path, monkeypatch):
+    from bgrules import store
+    from bgrules.extract import Line, Section
+
+    monkeypatch.setenv("BGRULES_HOME", str(tmp_path))
+    note = "Blank \"Sticker N\" boxes are filled in from sealed envelopes.\n  Ask the players what theirs says."
+    docs = [{"id": "rules", "title": "Rules", "reading_note": note}, {"id": "appendix", "title": "Appendix"}]
+    monkeypatch.setattr(manifest, "load", lambda: {"demo": {"name": "Demo", "editions": {"1": {"docs": docs}}}})
+    db = store.connect()
+    for doc, heading, text in ((docs[0], "Purchasing", "Items can be bought in town. Sticker 13"),
+                               (docs[1], "Treasure", "Treasure 12: gain 5 gold.")):
+        section = Section(heading=heading, page_start=3)
+        section.lines = [Line(text=text, page=3, column=0, bbox=(10, 100, 200, 110), is_heading=False)]
+        store.replace_doc(db, "demo", "1", doc, tmp_path / f"{doc['id']}.pdf", "abc", [section])
+    db.close()
+
+    flat = " ".join(note.split())
+    found = server.search_rules("demo", "Can items be bought in town?")
+    assert found["results"][0]["document_id"] == "rules"
+    assert found["reading_notes"] == {"rules": flat}
+    # Only the documents a result quotes.
+    assert "reading_notes" not in server.search_rules("demo", "treasure gold", documents=["appendix"])
+    assert server.get_section(found["results"][0]["section_id"])["reading_notes"] == {"rules": flat}
+    assert server.lookup_term("demo", "Purchasing")["reading_notes"] == {"rules": flat}
+    installed = {d["doc_id"]: d.get("reading_note") for d in server.list_games()["installed"]}
+    assert installed == {"rules": flat, "appendix": None}

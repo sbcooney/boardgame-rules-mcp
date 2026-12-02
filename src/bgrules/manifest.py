@@ -73,6 +73,13 @@ def optional_docs(game: str, edition: str) -> set[str]:
     return {d["id"] for d in docs if d.get("optional")}
 
 
+def reading_notes(game: str, edition: str) -> dict[str, str]:
+    """{doc id: note} for documents whose text needs explaining before it's cited:
+    Frosthaven's blank "Sticker N" boxes, filled in from sealed envelopes."""
+    docs = load().get(game, {}).get("editions", {}).get(edition, {}).get("docs", [])
+    return {d["id"]: " ".join(d["reading_note"].split()) for d in docs if d.get("reading_note")}
+
+
 class UnknownGame(KeyError):
     """A game this release has no manifest entry for."""
 

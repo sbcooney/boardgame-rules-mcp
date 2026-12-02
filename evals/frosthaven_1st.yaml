@@ -1,0 +1,214 @@
+# Frosthaven eval questions (rulebook, May 2023 revision).
+#
+# Same format as catan_2020.yaml: short rulings in our own words, checked
+# against the indexed rulebook text, and the sections that settle each one.
+# Frosthaven has no synonym list, so `vocab` is untouched by one.
+#
+# Rules stickers: during the campaign, sealed envelopes add rules on stickers
+# placed in blank "Sticker N" boxes in the rulebook. The rulebook's own text
+# is indexed; the stickers' text isn't. `sticker` questions are about rules
+# whose section holds such a box: retrieval should still find that section, so
+# the answer can say a sticker may add to it.
+game: frosthaven
+edition: "1st"
+game_name: Frosthaven
+edition_desc: rulebook (May 2023 revision)
+
+core: [
+  fh-start-gold, fh-cards-per-round, fh-long-rest, fh-short-rest-keep, fh-exhaust-cards,
+  fh-initiative-tie, fh-push-immobilized, fh-loot-end-scenario, fh-focus-tie,
+  fh-lost-scenario, fh-level-up-prosperity, fh-solo-level,
+  fh-sticker-purchase, fh-sticker-unlock,
+  fh-vocab-burn, fh-na-undo,
+]
+
+questions:
+  # ---- lookup ----------------------------------------------------------
+  - id: fh-start-gold
+    category: lookup
+    question: How much gold does a new character start with?
+    answer: 30 gold, written in the Gold field of the character sheet.
+    sections: ["Getting Started > Creating a Character"]
+  - id: fh-cards-per-round
+    category: lookup
+    question: How many ability cards do I play each round?
+    answer: Two, chosen in secret, one of them as the initiative card; or declare a long rest instead.
+    sections: ["1. Card Selection"]
+  - id: fh-long-rest
+    category: lookup
+    question: What do I do when I take a long rest?
+    answer: Declared at card selection, performed on initiative 99 as the whole turn. Lose one card of your choice from the discard pile and return the rest to hand; optionally Heal 2, self, and recover all spent items.
+    sections: ["3. Character and Monster Turns > Character Turns > Resting", "1. Card Selection"]
+  - id: fh-scenario-level
+    category: lookup
+    question: How is the scenario level worked out?
+    answer: At recommended difficulty, the average character level divided by 2, rounded up; any level 0–7 may be chosen instead.
+    sections: ["Beginning a Scenario > Scenario Level"]
+  - id: fh-element-wane
+    category: lookup
+    question: What happens to infused elements at the end of a round?
+    answer: "They wane, one column left on the element board: strong to waning, waning to inert."
+    sections: ["3. Character and Monster Turns > Important Ability Concepts > Elements", "4. End of Round"]
+  - id: fh-outpost-steps
+    category: lookup
+    question: What are the steps of the Outpost Phase?
+    answer: Passage of Time, Outpost Event, Building Operations, Downtime, Construction.
+    sections: ["Outpost Phase"]
+  - id: fh-respec-cost
+    category: lookup
+    question: How much does it cost to respec a character?
+    answer: In the Character Respeccing variant, gold equal to 10 times the character's current level, during Downtime.
+    sections: ["Game Variants > Character Respeccing"]
+  - id: fh-sell-price
+    category: lookup
+    question: How much gold do I get for selling an item?
+    answer: Half a purchasable item's gold cost (rounded down); 2 gold per resource or item in a craftable item's crafting cost.
+    sections: ["Outpost Phase > 4. Downtime > Sell Items"]
+  - id: fh-season-change
+    category: lookup
+    question: When does the season change?
+    answer: Each time a set of 10 calendar boxes is filled, summer to winter or winter to summer.
+    sections: ["Outpost Phase > 1. Passage of Time"]
+
+  # ---- edge ------------------------------------------------------------
+  - id: fh-short-rest-keep
+    category: edge
+    question: Can I keep the card my short rest would lose?
+    answer: Yes, once per short rest you may suffer 1 damage to lose a different random card instead.
+    sections: ["3. Character and Monster Turns > Character Turns > Resting"]
+  - id: fh-exhaust-cards
+    category: edge
+    question: Can I become exhausted with hit points left?
+    answer: Yes, if at the start of a round you don't have two cards in hand to play or two in the discard pile to rest.
+    sections: ["3. Character and Monster Turns > Character Turns > Exhaustion"]
+  - id: fh-initiative-tie
+    category: edge
+    question: Two characters have the same initiative. Who goes first?
+    answer: Compare their second played cards' initiative; if still tied, the party decides.
+    sections: ["2. Ordering of Initiative"]
+  - id: fh-push-immobilized
+    category: edge
+    question: Can an immobilized figure be pushed?
+    answer: Yes. Immobilized or stunned figures can still be pushed, pulled and teleported, but not moved by other forced movement.
+    sections: ["3. Character and Monster Turns > Abilities > Forced Movement"]
+  - id: fh-push-killed
+    category: edge
+    question: If my attack with push kills the target, does the push still happen?
+    answer: No. A target can be pushed even if the attack dealt no damage, but not if the attack killed or exhausted it.
+    sections: ["3. Character and Monster Turns > Abilities > Forced Movement"]
+  - id: fh-loot-end-scenario
+    category: edge
+    question: Can we pick up loot left on the map after the scenario ends?
+    answer: No. Loot tokens and treasure tiles still on the map when the scenario ends can't be looted.
+    sections: ["Ending a Scenario"]
+  - id: fh-focus-tie
+    category: edge
+    question: Two characters are the same distance from a monster. Which one does it focus on?
+    answer: The one closest by range to its current hex; if they're equally close, the one earliest in initiative order.
+    sections: ["3. Character and Monster Turns > Monster Turns > Focus", "Appendix B: Monster Turn Guide > 2. Find Focus"]
+  - id: fh-lost-scenario
+    category: edge
+    question: If we lose a scenario, do we keep the gold and experience?
+    answer: Yes, either way. Returning to Frosthaven also gains loot-card resources and an Outpost Phase; replaying at once doesn't.
+    sections: ["Ending a Scenario > Lost Scenario", "Ending a Scenario"]
+  - id: fh-lost-and-completed
+    category: edge
+    question: What if a scenario is completed and lost in the same round?
+    answer: It is lost.
+    sections: ["Ending a Scenario"]
+  - id: fh-level-up-prosperity
+    category: edge
+    question: Can a character level up without enough experience?
+    answer: Yes, during Downtime, if their level is below half the prosperity level (rounded up); their experience is then set to the new level's requirement.
+    sections: ["Outpost Phase > 4. Downtime > Level Up"]
+  - id: fh-xp-kills
+    category: edge
+    question: Do I get experience for killing a monster?
+    answer: No, only from performing abilities that show experience.
+    sections: ["3. Character and Monster Turns > Character Turns > Experience"]
+  - id: fh-kill-credit-trap
+    category: edge
+    question: Who gets credit for a kill when I push a monster into a trap?
+    answer: The figure who caused the forced movement.
+    sections: ["3. Character and Monster Turns > Monster Turns > Monster Damage and Death"]
+  - id: fh-consume-same-turn
+    category: edge
+    question: Can I consume an element that I infuse on the same turn?
+    answer: No. Infusions happen at the end of the turn, so a consumed element must already be strong or waning at the start of the turn.
+    sections: ["3. Character and Monster Turns > Important Ability Concepts > Elements"]
+  - id: fh-solo-level
+    category: edge
+    question: How is the scenario level calculated when playing solo?
+    answer: Add 1 to the average character level before dividing by 2 and rounding up.
+    sections: ["Game Variants > Solo Mode"]
+  - id: fh-duplicate-item
+    category: edge
+    question: What happens if I gain an item I already own?
+    answer: I must sell it immediately (Sell Items); when looted or gained in a scenario, give it to another character or sell it (Loot, May 2023 wording).
+    sections: ["Outpost Phase > 4. Downtime > Sell Items", "3. Character and Monster Turns > Abilities > Loot"]
+
+  # ---- sticker: sections holding a "Sticker N" box ---------------------
+  - id: fh-sticker-purchase
+    category: edge
+    question: When can we buy items freely?
+    answer: Not until building 37 is built; until then only with starting gold or when an effect allows. Stickers 13 and 14 may change this section.
+    sections: ["Outpost Phase > 4. Downtime > Purchase Items"]
+  - id: fh-sticker-unlock
+    category: edge
+    question: What do we do with the rules stickers when we unlock a building?
+    answer: Affix them to the rulebook pages in the corresponding sections, matching the numbers.
+    sections: ["Campaign Overview > Unlocking New Buildings"]
+  - id: fh-sticker-setup
+    category: edge
+    question: What are the steps to set up a scenario?
+    answer: The numbered steps of Beginning a Scenario; Stickers 1–3 may add steps.
+    sections: ["Beginning a Scenario"]
+  - id: fh-sticker-battle-goal
+    category: edge
+    question: How many perk marks can battle goals give?
+    answer: One per three checkmarks, up to six extra perk marks (18 checkmarks). Sticker 5 may add to this section.
+    sections: ["Beginning a Scenario > Battle Goals", "Ending a Scenario > Completed Scenario"]
+  - id: fh-sticker-mastery
+    category: edge
+    question: Do we gain a mastery if the character got exhausted?
+    answer: Yes, if its requirements were met when they became exhausted; each mastery once per character. Sticker 8 follows in this section.
+    sections: ["Ending a Scenario > Completed Scenario"]
+
+  # ---- vocab: players' words, not the rulebook's -----------------------
+  - id: fh-vocab-burn
+    category: vocab
+    question: Can I burn cards to avoid taking damage?
+    answer: Yes. Lose one card from hand, or two from the discard pile, to negate the damage.
+    sections: ["3. Character and Monster Turns > Character Turns > Character Damage"]
+  - id: fh-vocab-aoe
+    category: vocab
+    question: Does an AoE attack hit my allies?
+    answer: No. Allies in red hexes aren't targeted by negative abilities unless stated.
+    sections: ["3. Character and Monster Turns > Important Ability Concepts > Area of Effect"]
+  - id: fh-vocab-xp
+    category: vocab
+    question: Do I keep my XP if I level up?
+    answer: Yes, the experience total doesn't reset; leveling has a requirement, not a cost.
+    sections: ["Outpost Phase > 4. Downtime > Level Up"]
+  - id: fh-vocab-permadeath
+    category: vocab
+    question: How does permadeath work?
+    answer: In the Permanent Death variant, a character at zero hit points dies, and is removed from the campaign at the end of the scenario.
+    sections: ["Game Variants > Permanent Death"]
+
+  # ---- not addressed by the rulebook -----------------------------------
+  - id: fh-na-undo
+    category: not_addressed
+    question: Can we take back a move if we notice a mistake later in the round?
+    answer: null
+    sections: []
+  - id: fh-na-miniature-paint
+    category: not_addressed
+    question: Are we allowed to paint the miniatures?
+    answer: null
+    sections: []
+  - id: fh-na-break
+    category: not_addressed
+    question: How long should a game session last?
+    answer: null
+    sections: []
