@@ -533,7 +533,12 @@ def extract_lines(pdf_path: str, hints: dict) -> list[Line]:
         # `row_breaks` ({pdf page: [y, ...]}): heights where a page's stacked
         # blocks meet (setup steps above, turn rules below), each block read
         # column by column, like the stretches between full-width lines.
-        breaks = [{"top": b, "bottom": b, "row_break": True} for b in hints.get("row_breaks", {}).get(page_no, [])]
+        ys = {int(k): v for k, v in hints.get("row_breaks", {}).items()}.get(page_no, [])
+        for b in ys:  # a break through a line would read it in both blocks
+            cut = next((ln for ln in page.extract_text_lines() if ln["top"] < b < ln["bottom"]), None)
+            if cut is not None:
+                raise ValueError(f"row_breaks: y={b} on page {page_no} cuts through the line {cut['text']!r}")
+        breaks = [{"top": b, "bottom": b, "row_break": True} for b in ys]
         y = 0.0
         for band in [*sorted([*full, *breaks], key=lambda b: b["top"]), None]:
             y_end = band["top"] if band else page.height

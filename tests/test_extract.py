@@ -292,3 +292,8 @@ def test_row_breaks_read_stacked_two_column_blocks_in_order(tmp_path):
     hints["row_breaks"] = {1: [250]}  # between the blocks (from the top of the page)
     assert [ln.text for ln in extract_lines(str(pdf), hints)] == ["Setup step one.", "Setup step two.", "Turn rules.", "Play rules."]
     assert [ln.column for ln in extract_lines(str(pdf), hints)] == [0, 1, 0, 1]
+    hints["row_breaks"] = {"1": [250]}  # a quoted page number works too
+    assert [ln.text for ln in extract_lines(str(pdf), hints)][1] == "Setup step two."
+    hints["row_breaks"] = {1: [89]}  # through the top lines
+    with pytest.raises(ValueError, match="cuts through the line"):
+        extract_lines(str(pdf), hints)
