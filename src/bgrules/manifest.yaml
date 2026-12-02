@@ -15,6 +15,11 @@
 # searches can leave it out (`documents`), and Claude asks once whether it's
 # in play. Appendices, guides and errata that always apply aren't optional.
 #
+# reading_note: how to read a document's text before citing it, sent to Claude
+# with every result quoting the document (`reading_notes`) and in list_games.
+# For text the rulebook leaves out on purpose, such as Frosthaven's blank
+# "Sticker N" boxes.
+#
 # extraction hints (from the M0 spike):
 #   columns:       text columns per page; extract each separately, or lines
 #                  from side-by-side columns get interleaved
@@ -708,3 +713,79 @@ meadow:
             body_fonts: [Cambria]
             body_size: [8.5, 14.2]  # rules 11pt, examples 10pt, each hike's intro 12pt
             captions: [{name: Cambria, min_size: 73, max_size: 75}, {name: HVDBodedo, min_size: 33, max_size: 34}]  # drop caps
+
+frosthaven:
+  name: Frosthaven
+  editions:
+    "1st":
+      docs:
+        - id: rulebook
+          title: "Rulebook (May 2023 revision, Cephalofair PDF via Gus & Co)"
+          # Cephalofair's own PDF ("2023 Cephalofair Games, LLC. ... Used with
+          # permission." on every page), not on Cephalofair's site; the Geneva games
+          # blog Gus & Co hosts it. BoardGameGeek has the January 2023 version in
+          # three parts; it differs only on p. 32 (Forced Movement, Loot).
+          source: user_supplied  # fh-rule-book.pdf
+          download_page: https://gusandco.net/wp-content/uploads/2023/06/fh-rule-book.pdf
+          expected_sha256: bf53b8260cd1a567d6d9f9db37b9237179e236c8b59d31f6149787292bbc7008
+          reading_note: >-
+            During the campaign, opening sealed envelopes adds rules on stickers that players
+            place in this rulebook. The rulebook prints a blank box for each, labelled
+            "Sticker N"; some also say which printed text the sticker covers ("Cover
+            'Purchase Items' Text Above"). The sticker text isn't indexed, and it is a
+            spoiler until its envelope is opened. When a passage you rely on contains a
+            "Sticker N" box, say that a sticker may add to or change this rule once its
+            envelope is opened (and, if the box covers printed text, that the printed rule
+            then no longer applies). Ask whether that sticker is in their rulebook; if it is,
+            ask them to read it to you. Never guess what a sticker says or which envelope
+            it comes from.
+          extraction:
+            layout:
+              # The "Sticker 5" and "Sticker 14" boxes straddle the column split.
+              - {pages: [17, 17], layout: rows}  # one text column; the right holds a card and the sticker
+              - {pages: [67, 67], layout: boxes}
+            columns: 2
+            content_pages: [3, 79]  # p. 2 is the contents; pp. 80-84 the index, credits and quick reference
+            heading_fonts:
+              - {name: PirataOne, min_size: 27.5, max_size: 28.5, part: true}  # "Scenario Phase"
+              - {name: PirataOne, min_size: 23.5, max_size: 24.5}  # "Starting Character Classes"
+            subheadings:
+              - {pattern: '.', fonts: [GermaniaOne], min_size: 17.5, max_size: 18.5}  # "Forced Movement" (after an icon)
+            # The footer, running "Overlay Tiles, cont." headers, and diagram labels in
+            # capitals ("BREWING TWO HERBS"), some in the stickers' font.
+            skip_text: ['2023 CEPHALOFAIR GAMES.*', '.*, cont\.', '[A-Z0-9 ,?()]+']
+            # Rules ServusSlab, sidebars GitanLatn. Story text (Tinos, printed doubled),
+            # section-book pictures (GermaniaOne 9pt) and card art (Markazi) are left out.
+            body_fonts: [ServusSlab, GitanLatn]
+            body_size: [8.5, 10.6]
+            # Rules stickers from sealed envelopes go in blank boxes labelled "Sticker 7",
+            # kept so answers can say a rule comes from a sticker.
+            captions: [{name: GermaniaOne, min_size: 9.9, max_size: 10.1}]
+          # Cephalofair's May 2023 revision rewords two rules on p. 32. The changed
+          # text is this rulebook's own, so each change points at its own section;
+          # `printed_rule` says what the January 2023 version printed.
+          amends:
+            - source_section: 3. Character and Monster Turns > Abilities > Forced Movement
+              target_doc: rulebook
+              target_section: 3. Character and Monster Turns > Abilities > Forced Movement
+              summary: >-
+                Forced movement is any negative ability that controls another figure's movement or
+                teleports it. The May 2023 revision dropped "targeted" from this definition, so it
+                isn't limited to targeted abilities.
+              printed_rule: >-
+                The January 2023 rulebook defines forced movement as a negative targeted ability.
+              included_in: >-
+                The May 2023 rulebook PDF (indexed here). The January 2023 PDF on BoardGameGeek has the
+                older wording. Cephalofair doesn't say which printed copies have which.
+            - source_section: 3. Character and Monster Turns > Abilities > Loot
+              target_doc: rulebook
+              target_section: 3. Character and Monster Turns > Abilities > Loot
+              summary: >-
+                A character who gains an item they can't gain for any reason must give it to another
+                character or sell it immediately.
+              printed_rule: >-
+                The January 2023 rulebook says this only of a looting character who gains another copy of
+                an item they already own.
+              included_in: >-
+                The May 2023 rulebook PDF (indexed here). The January 2023 PDF on BoardGameGeek has the
+                older wording. Cephalofair doesn't say which printed copies have which.

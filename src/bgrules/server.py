@@ -41,6 +41,8 @@ When answering a rules question:
   player hasn't said, ask once whether they're using it before giving a ruling, then pass search_rules' `documents`
   accordingly. Say so
   when a rule comes from an expansion (`from_optional_document`), not only in the citation.
+- A result's `reading_notes` explain how to read a document's text before citing it (Frosthaven's blank
+  "Sticker N" boxes, for example). Follow them.
 - Copy quotes exactly from `quote`. If you shorten or splice a quote, check it with verify_quote first.
 - Show the user the rule itself: once you know which passage your answer rests on, call show_passage for it,
   with `quote` set to the words you quote from it, so they see the printed rule with the quote underlined.
@@ -128,12 +130,15 @@ def list_games() -> dict:
     that isn't available (`request_a_game`). Installed documents marked
     `user_provided` are rulebooks the user added themselves; documents marked
     `optional` are expansion or solo rulebooks, which apply only when in play.
+    A document's `reading_note` says how to read its text before citing it; follow it.
     `how_to_add`, when present, says how to add a game that isn't installed."""
     return _call(lambda db: {
         "installed": [
             {**row,
              **({"user_provided": True} if manifest.is_user_added(row["game"], row["edition"], row["doc_id"]) else {}),
-             **({"optional": True} if row["doc_id"] in manifest.optional_docs(row["game"], row["edition"]) else {})}
+             **({"optional": True} if row["doc_id"] in manifest.optional_docs(row["game"], row["edition"]) else {}),
+             **({"reading_note": note} if (note := manifest.reading_notes(row["game"], row["edition"]).get(row["doc_id"]))
+                else {})}
             for row in store.installed(db)
         ],
         "official_changes": store.official_changes(db),
@@ -226,7 +231,22 @@ def search_rules(game: str, query: str, edition: str | None = None, max_results:
     """
     result = _call(store.search, game, query, edition=edition, max_results=max(1, min(max_results, 10)),
                    documents=documents)
-    return _ask_to_show(_mark_optional(result, ask=documents is None))
+    return _ask_to_show(_add_reading_notes(_mark_optional(result, ask=documents is None)))
+
+
+def _add_reading_notes(result: dict) -> dict:
+    """`reading_notes` ({document id: note}) for the documents a result quotes whose
+    text needs explaining before it's cited (manifest `reading_note`). In the
+    results, not only the instructions: the phone app doesn't pass those on."""
+    game, edition = result.get("game"), result.get("edition")
+    if "error" in result or not game or not edition:
+        return result
+    notes = manifest.reading_notes(game, edition)
+    quoted = {r.get("document_id") for r in [result, *result.get("results", []), *result.get("sections", [])]}
+    found = {doc_id: note for doc_id, note in notes.items() if doc_id in quoted}
+    if found:
+        result["reading_notes"] = found
+    return result
 
 
 def _mark_optional(result: dict, ask: bool = False) -> dict:
@@ -274,7 +294,7 @@ def get_section(section_id: str) -> dict:
     """Return the full verbatim text of one rulebook section, with its pages and the
     ids of the sections before and after it. Use when a search passage is cut off
     or you need surrounding context."""
-    return _mark_optional(_call(store.get_section, section_id))
+    return _add_reading_notes(_mark_optional(_call(store.get_section, section_id)))
 
 
 @mcp.tool()
@@ -282,7 +302,7 @@ def lookup_term(game: str, term: str, edition: str | None = None) -> dict:
     """Look up a section by its exact title, such as a glossary or almanac entry
     ("Robber", "Longest Road", "Distance Rule"). Returns found=false with similar
     titles when there is no exact match."""
-    return _ask_to_show(_mark_optional(_call(store.lookup_term, game, term, edition=edition)))
+    return _ask_to_show(_add_reading_notes(_mark_optional(_call(store.lookup_term, game, term, edition=edition))))
 
 
 def _ask_to_show(result: dict) -> dict:
@@ -367,7 +387,7 @@ def get_page(game: str, page: int, edition: str | None = None, document: str | N
         db.close()
     boxes = info.pop("_boxes")
     pdf_page = info.pop("_pdf_page")
-    return [info, Image(data=render.render(pdf_path, pdf_page, boxes, scale=1.25), format="png")]
+    return [_add_reading_notes(info), Image(data=render.render(pdf_path, pdf_page, boxes, scale=1.25), format="png")]
 
 
 def _open_pdf_at(pdf_path: str, page: int) -> str:
