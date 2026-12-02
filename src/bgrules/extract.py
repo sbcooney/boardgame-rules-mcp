@@ -530,15 +530,25 @@ def extract_lines(pdf_path: str, hints: dict) -> list[Line]:
         full_keys = {_char_key(c) for ln in full for c in ln["chars"]}
         cols_only = page.filter(lambda o: o["object_type"] != "char" or _char_key(o) not in full_keys)
         width = page.width / columns
+        # `row_breaks` ({pdf page: [y, ...]}): heights where a page's stacked
+        # blocks meet (setup steps above, turn rules below), each block read
+        # column by column, like the stretches between full-width lines.
+        ys = {int(k): v for k, v in hints.get("row_breaks", {}).items()}.get(page_no, [])
+        for b in ys:  # a break through a line would read it in both blocks
+            cut = next((ln for ln in page.extract_text_lines() if ln["top"] < b < ln["bottom"]), None)
+            if cut is not None:
+                raise ValueError(f"row_breaks: y={b} on page {page_no} cuts through the line {cut['text']!r}")
+        breaks = [{"top": b, "bottom": b, "row_break": True} for b in ys]
         y = 0.0
-        for band in [*full, None]:
+        for band in [*sorted([*full, *breaks], key=lambda b: b["top"]), None]:
             y_end = band["top"] if band else page.height
             if y_end > y:
                 for col in range(columns):
                     region = cols_only.crop((col * width, y, (col + 1) * width, y_end))
                     out += to_lines(region.extract_text_lines(return_chars=True), page_no, col)
             if band:
-                out += to_lines([band], page_no, FULL_WIDTH)
+                if not band.get("row_break"):
+                    out += to_lines([band], page_no, FULL_WIDTH)
                 y = max(y, band["bottom"])
         return out
 

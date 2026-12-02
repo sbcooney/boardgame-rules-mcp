@@ -37,6 +37,10 @@
 #                  order (a booklet whose cover is PDF page 3)
 #   line_margin:   how far apart lines may be and still form one text box
 #                  (boxes layout; pdfminer default 0.5)
+#   row_breaks:    {pdf page: [y, ...]} heights (points from the top) where a
+#                  page's stacked blocks meet, for `columns` pages laid out as
+#                  two-column blocks one above the other: each block is read
+#                  column by column before the next
 #   column_continuations: a line left of the current heading's column goes back
 #                  to the section headed above it in its own column
 #   side_titles:   {pdf page: title} for page titles printed sideways, one
@@ -789,3 +793,32 @@ frosthaven:
               included_in: >-
                 The May 2023 rulebook PDF (indexed here). The January 2023 PDF on BoardGameGeek has the
                 older wording. Cephalofair doesn't say which printed copies have which.
+
+century-spice-road:
+  name: "Century: Spice Road"
+  editions:
+    "2024":
+      docs:
+        - id: rulebook
+          title: Rulebook (2024)
+          # Plan B Games' CDN, linked as "Century" under "The rules" on Next Move's Century
+          # Trilogy page (https://www.nextmove-games.com/en/century/trilogy/; planbgames.com
+          # redirects there). The Century Big Box rulebook on the same site is image-only.
+          url: https://cdn.svc.asmodee.net/production-nextmove/uploads/sites/4/2024/06/EN-Century-Spice-Road-Rules_2024_compressed.pdf
+          sha256: 6bd1c095838254e414fe402cfc30599c5cbc6b3afa145875e37a2adba250d2f9
+          extraction:
+            layout: columns
+            columns: 2
+            # Page 1 is two blocks of two columns: setup (steps 1-4 left, 5-7 right), then
+            # turns ("Taking a Turn" left, "Play" right). Read each block column by column.
+            row_breaks: {1: [580]}
+            # Seat labels in the setup diagram; the starting cards' captions.
+            skip_text: ['(\d(st|nd|rd|th) player ?)+', 'Create 2 Upgrade 2']
+            heading_fonts:
+              - {name: FMBolyarPro-500, min_size: 10.5, max_size: 13.5}  # "Game Setup", "Spice Cards"
+            # Rules 8.5pt, captions 7pt, ordinal suffixes ("1st player") 5-6pt; diagram letters
+            # are 13pt. The story intro (bold italic 8pt) is left out; bold labels
+            # ("Example:", "Note:") are 8.5pt.
+            body_fonts: [MinionPro-Regular, MinionPro-It]
+            body_size: [4.9, 9]
+            captions: [{name: MinionPro-Bold, min_size: 8.4, max_size: 8.6}]

@@ -1,0 +1,154 @@
+# Century: Spice Road eval questions (2024 rulebook).
+#
+# Same format as catan_2020.yaml: short rulings in our own words, checked
+# against the indexed rulebook text, and the sections that settle each one.
+# Century: Spice Road has no synonym list, so `vocab` is untouched by one.
+game: century-spice-road
+edition: "2024"
+game_name: "Century: Spice Road"
+edition_desc: rulebook (2024)
+
+core: [
+  cs-start-hand, cs-start-cubes-4th, cs-caravan-limit, cs-game-end-3p, cs-coins,
+  cs-acquire-free, cs-trade-repeat, cs-upgrade-split, cs-tie, cs-cube-order,
+  cs-vocab-pass, cs-na-hand-limit,
+]
+
+questions:
+  # ---- lookup ----------------------------------------------------------
+  - id: cs-start-hand
+    category: lookup
+    question: What cards does each player start with?
+    answer: One 'Create 2' and one 'Upgrade 2' card, from the 10 purple-bordered starting cards.
+    sections: ["Game Setup"]
+  - id: cs-start-cubes-4th
+    category: lookup
+    question: How many cubes does the 4th player start with?
+    answer: 3 yellow and 1 red (1st player 3 yellow; 2nd and 3rd 4 yellow; 5th 3 yellow and 1 red).
+    sections: ["Game Setup"]
+  - id: cs-first-player
+    category: lookup
+    question: How do we decide who goes first?
+    answer: Deal the Caravan cards at random; the player whose card shows the first player symbol goes first.
+    sections: ["Game Setup"]
+  - id: cs-merchant-row
+    category: lookup
+    question: How many Merchant cards are face up in the row?
+    answer: 6, to the left of the Merchant deck.
+    sections: ["Game Setup"]
+  - id: cs-caravan-limit
+    category: lookup
+    question: How many cubes can my caravan hold?
+    answer: 10. At the end of your turn, return cubes of your choice to the bowls down to 10.
+    sections: ["Caravan Limit"]
+  - id: cs-game-end-3p
+    category: lookup
+    question: When does the game end with 3 players?
+    answer: When a player takes their 6th Point card (5th with 4-5 players); finish the round, then score.
+    sections: ["Game End"]
+  - id: cs-coins
+    category: lookup
+    question: How many points are gold and silver coins worth?
+    answer: Gold 3, silver 1.
+    sections: ["Game End"]
+  - id: cs-actions
+    category: lookup
+    question: What can I do on my turn?
+    answer: "One action: play a card, acquire a Merchant card, rest, or claim a Point card."
+    sections: ["Taking a Turn"]
+
+  # ---- edge ------------------------------------------------------------
+  - id: cs-acquire-free
+    category: edge
+    question: Do I have to pay anything to take the leftmost Merchant card?
+    answer: No, it's free; for any other card, place 1 cube on each card to its left.
+    sections: ["Acquire"]
+  - id: cs-acquire-cubes
+    category: edge
+    question: What happens to cubes sitting on a Merchant card I take?
+    answer: They go onto your caravan.
+    sections: ["Acquire"]
+  - id: cs-trade-repeat
+    category: edge
+    question: Can I use a Trade card more than once when I play it?
+    answer: Yes, any number of times in a row, as long as you have the cubes.
+    sections: ["Trade Cards"]
+  - id: cs-upgrade-split
+    category: edge
+    question: Can an Upgrade 2 card upgrade the same cube twice?
+    answer: Yes, or two different cubes one level each; you needn't use all upgrades.
+    sections: ["Upgrade Cards"]
+  - id: cs-upgrade-order
+    category: edge
+    question: What's the order of cube upgrades?
+    answer: Yellow, red, green, brown.
+    sections: ["Upgrade Cards", "Game Setup"]
+  - id: cs-over-limit
+    category: edge
+    question: Can I go over 10 cubes during my turn?
+    answer: Yes; the limit is checked at the end of the turn, when you return cubes down to 10.
+    sections: ["Caravan Limit"]
+  - id: cs-last-gold
+    category: edge
+    question: What happens when the last gold coin is taken?
+    answer: Slide the silver coins so they're above the leftmost Point card.
+    sections: ["Claim"]
+  - id: cs-tie
+    category: edge
+    question: Who wins a tie?
+    answer: The tied player who took a turn last.
+    sections: ["Game End"]
+  - id: cs-yellow-points
+    category: edge
+    question: Are leftover yellow cubes worth points at the end?
+    answer: No; each non-yellow cube is worth 1 point.
+    sections: ["Game End"]
+  - id: cs-cube-order
+    category: edge
+    question: In what order do the spice bowls go?
+    answer: Yellow (turmeric), red (saffron), green (cardamom), brown (cinnamon).
+    sections: ["Game Setup"]
+  - id: cs-run-out
+    category: edge
+    question: What if we run out of yellow cubes?
+    answer: The supply isn't limited; use a substitute.
+    sections: ["Cube Limit"]
+  - id: cs-claim-return
+    category: edge
+    question: Do the cubes I spend to claim a Point card go back to the bowls?
+    answer: Yes.
+    sections: ["Claim"]
+
+  # ---- vocab: players' words, not the rulebook's -----------------------
+  - id: cs-vocab-pass
+    category: vocab
+    question: How do I get my used cards back?
+    answer: Rest, taking all your played cards back into your hand.
+    sections: ["Rest"]
+  - id: cs-vocab-buy
+    category: vocab
+    question: How much does it cost to buy a card from the market?
+    answer: 1 cube on each Merchant card to the left of it; the leftmost is free.
+    sections: ["Acquire"]
+  - id: cs-vocab-hand-size
+    category: vocab
+    question: What's the max number of spices I can hold?
+    answer: 10 cubes on your caravan.
+    sections: ["Caravan Limit"]
+
+  # ---- not addressed by the rulebook -----------------------------------
+  - id: cs-na-hand-limit
+    category: not_addressed
+    question: Is there a limit to how many cards I can have in my hand?
+    answer: null
+    sections: []
+  - id: cs-na-discard
+    category: not_addressed
+    question: Can I discard a Merchant card I don't want?
+    answer: null
+    sections: []
+  - id: cs-na-solo
+    category: not_addressed
+    question: How do I play solo?
+    answer: null
+    sections: []
