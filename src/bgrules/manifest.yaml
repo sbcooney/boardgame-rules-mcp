@@ -761,3 +761,31 @@ frosthaven:
             # Rules stickers from sealed envelopes go in blank boxes labelled "Sticker 7",
             # kept so answers can say a rule comes from a sticker.
             captions: [{name: GermaniaOne, min_size: 9.9, max_size: 10.1}]
+          # Cephalofair's May 2023 revision rewords two rules on p. 32. The changed
+          # text is this rulebook's own, so each change points at its own section;
+          # `printed_rule` says what the January 2023 version printed.
+          amends:
+            - source_section: 3. Character and Monster Turns > Abilities > Forced Movement
+              target_doc: rulebook
+              target_section: 3. Character and Monster Turns > Abilities > Forced Movement
+              summary: >-
+                Forced movement is any negative ability that controls another figure's movement or
+                teleports it. The May 2023 revision dropped "targeted" from this definition, so it
+                isn't limited to targeted abilities.
+              printed_rule: >-
+                The January 2023 rulebook defines forced movement as a negative targeted ability.
+              included_in: >-
+                The May 2023 rulebook PDF (indexed here). The January 2023 PDF on BoardGameGeek has the
+                older wording. Cephalofair doesn't say which printed copies have which.
+            - source_section: 3. Character and Monster Turns > Abilities > Loot
+              target_doc: rulebook
+              target_section: 3. Character and Monster Turns > Abilities > Loot
+              summary: >-
+                A character who gains an item they can't gain for any reason must give it to another
+                character or sell it immediately.
+              printed_rule: >-
+                The January 2023 rulebook says this only of a looting character who gains another copy of
+                an item they already own.
+              included_in: >-
+                The May 2023 rulebook PDF (indexed here). The January 2023 PDF on BoardGameGeek has the
+                older wording. Cephalofair doesn't say which printed copies have which.

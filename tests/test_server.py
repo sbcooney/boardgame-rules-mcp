@@ -186,5 +186,9 @@ def test_reading_notes_go_with_results_quoting_their_document(tmp_path, monkeypa
     assert "reading_notes" not in server.search_rules("demo", "treasure gold", documents=["appendix"])
     assert server.get_section(found["results"][0]["section_id"])["reading_notes"] == {"rules": flat}
     assert server.lookup_term("demo", "Purchasing")["reading_notes"] == {"rules": flat}
+    db = store.connect()
+    page, _ = store.page_contents(db, "demo", 3, document="rules")
+    db.close()
+    assert server._add_reading_notes(page)["reading_notes"] == {"rules": flat}  # get_page's text part
     installed = {d["doc_id"]: d.get("reading_note") for d in server.list_games()["installed"]}
     assert installed == {"rules": flat, "appendix": None}

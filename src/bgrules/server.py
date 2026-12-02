@@ -130,6 +130,7 @@ def list_games() -> dict:
     that isn't available (`request_a_game`). Installed documents marked
     `user_provided` are rulebooks the user added themselves; documents marked
     `optional` are expansion or solo rulebooks, which apply only when in play.
+    A document's `reading_note` says how to read its text before citing it; follow it.
     `how_to_add`, when present, says how to add a game that isn't installed."""
     return _call(lambda db: {
         "installed": [
@@ -386,7 +387,7 @@ def get_page(game: str, page: int, edition: str | None = None, document: str | N
         db.close()
     boxes = info.pop("_boxes")
     pdf_page = info.pop("_pdf_page")
-    return [info, Image(data=render.render(pdf_path, pdf_page, boxes, scale=1.25), format="png")]
+    return [_add_reading_notes(info), Image(data=render.render(pdf_path, pdf_page, boxes, scale=1.25), format="png")]
 
 
 def _open_pdf_at(pdf_path: str, page: int) -> str:

@@ -486,6 +486,7 @@ def page_contents(db: sqlite3.Connection, game: str, page: int, edition: str | N
         "game": game,
         "edition": edition,
         "document": doc["title"],
+        "document_id": doc["doc_id"],
         "printed_page": page,
         "passages": passages,
         **_open_link(doc["pdf_path"], pdf_page),

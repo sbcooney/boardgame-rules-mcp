@@ -6,9 +6,9 @@
 #
 # Rules stickers: during the campaign, sealed envelopes add rules on stickers
 # placed in blank "Sticker N" boxes in the rulebook. The rulebook's own text
-# is indexed; the stickers' text isn't. `sticker` questions are about rules
-# whose section holds such a box: retrieval should still find that section, so
-# the answer can say a sticker may add to it.
+# is indexed; the stickers' text isn't. The edge questions under "sticker"
+# are about rules whose section holds such a box: retrieval should still find
+# that section, so the answer can say a sticker may add to it.
 game: frosthaven
 edition: "1st"
 game_name: Frosthaven
