@@ -276,3 +276,19 @@ def test_a_two_line_part_title_repeated_on_a_later_page_is_a_running_header():
     sections = build_sections(lines)
     assert [s.heading for s in sections] == ["Hike 1. Beginning"]
     assert len(sections[0].heading_lines) == 2 and "More weather rules." in sections[0].text
+
+
+def test_row_breaks_read_stacked_two_column_blocks_in_order(tmp_path):
+    # Century: Spice Road p. 1: setup steps in two columns, then turn rules in two columns
+    from bgrules.extract import extract_lines
+    from test_own_rulebook import make_pdf
+
+    pdf = make_pdf(tmp_path / "rules.pdf", [[
+        ("Setup step one.", "R", 10, 72, 700), ("Setup step two.", "R", 10, 350, 700),
+        ("Turn rules.", "R", 10, 72, 400), ("Play rules.", "R", 10, 350, 400),
+    ]])
+    hints = {"columns": 2, "body_size": [9, 11]}
+    assert [ln.text for ln in extract_lines(str(pdf), hints)] == ["Setup step one.", "Turn rules.", "Setup step two.", "Play rules."]
+    hints["row_breaks"] = {1: [250]}  # between the blocks (from the top of the page)
+    assert [ln.text for ln in extract_lines(str(pdf), hints)] == ["Setup step one.", "Setup step two.", "Turn rules.", "Play rules."]
+    assert [ln.column for ln in extract_lines(str(pdf), hints)] == [0, 1, 0, 1]
