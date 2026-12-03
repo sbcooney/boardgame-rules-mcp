@@ -7,6 +7,7 @@ pages. Long sections are split into passages so search results stay specific.
 """
 
 import re
+import unicodedata
 from collections import Counter
 from dataclasses import dataclass, field
 
@@ -207,19 +208,52 @@ def _char_key(c) -> tuple:
 def _stray_spaces(chars: list[dict]) -> set[tuple]:
     """Spaces that start where a letter on the same line starts ("•  play" in
     Meadow: The Adventure Book). Sorting by position can put one after its letter
-    and split the word ("p lay"); a word space never starts under a letter."""
+    and split the word ("p lay"); a word space never starts under a letter.
+    Also spaces drawn inside a ligature glyph ("ti me", "butt on" in
+    Patchwork, whose "ti" and "tt" ligatures each carry a space within their
+    width): a word space never lies within a ligature."""
     starts = {(round(c["x0"], 1), round(c["top"])) for c in chars if c["text"].strip()}
-    return {_char_key(c) for c in chars if not c["text"].strip() and (round(c["x0"], 1), round(c["top"])) in starts}
+    stray = {_char_key(c) for c in chars if not c["text"].strip() and (round(c["x0"], 1), round(c["top"])) in starts}
+    ligatures = [c for c in chars if _is_ligature(c["text"])]
+    for c in chars:
+        if not c["text"].strip() and any(_inside(c, g) for g in ligatures):
+            stray.add(_char_key(c))
+    return stray
 
 
-def _is_full_width(line: dict, mid: float) -> bool:
-    """True for a line that runs across the gutter, as opposed to two column
-    lines that merely sit at the same height (those have a wide gap at mid)."""
-    if not (line["x0"] < mid - 20 and line["x1"] > mid + 20):
+def _is_ligature(text: str) -> bool:
+    """One glyph for several letters ("ti", "tt", "ﬁ"); not "…", "™" or "(cid:12)"."""
+    letters = unicodedata.normalize("NFKC", text.strip())
+    return len(letters) > 1 and letters.isalpha()
+
+
+def _inside(space: dict, glyph: dict) -> bool:
+    """The space starts inside the glyph (not at its edge, where a word space
+    begins) and ends within it, in the glyph's own text run: same font and
+    size, each one's vertical middle within the other's height. Frosthaven
+    prints small text over and just below its lines, whose ligatures can sit
+    around a real word space."""
+    if space.get("fontname") != glyph.get("fontname") or abs(space.get("size", 0) - glyph.get("size", 0)) > 0.1:
         return False
+    s_top, s_bottom = space["top"], space.get("bottom", space["top"] + 1)
+    g_top, g_bottom = glyph["top"], glyph.get("bottom", glyph["top"] + 1)
+    same_line = g_top <= (s_top + s_bottom) / 2 <= g_bottom and s_top <= (g_top + g_bottom) / 2 <= s_bottom
+    return same_line and glyph["x0"] + 0.5 < space["x0"] < glyph["x1"] - 0.5 and space["x1"] < glyph["x1"] + 0.5
+
+
+def _is_full_width(line: dict, *gutters: float, margin: float = 20.0) -> bool:
+    """True for a line that runs across a gutter (the x of a column edge: the
+    middle of a two-column page, the thirds of a three-panel leaflet), as
+    opposed to column lines that merely sit at the same height (those have a
+    wide gap at the gutter). `margin`: how far past the gutter the line must
+    reach on both sides (0 for gutters the manifest gives: any crossing counts)."""
     chars = sorted(line["chars"], key=lambda c: c["x0"])
-    gaps = [b["x0"] - a["x1"] for a, b in zip(chars, chars[1:]) if a["x1"] <= mid + 20 and b["x0"] >= mid - 20]
-    return max(gaps, default=0.0) < GUTTER_MIN_GAP
+    for g in gutters:
+        if line["x0"] < g - margin and line["x1"] > g + margin:
+            gaps = [b["x0"] - a["x1"] for a, b in zip(chars, chars[1:]) if a["x1"] <= g + 20 and b["x0"] >= g - 20]
+            if max(gaps, default=0.0) < GUTTER_MIN_GAP:
+                return True
+    return False
 
 
 def default_hints(pdf_path: str) -> dict:
@@ -338,6 +372,7 @@ def extract_lines(pdf_path: str, hints: dict) -> list[Line]:
     skip = set(hints.get("skip_pages", []))  # non-rules pages inside the range (lore, contents)
     run_in = hints.get("run_in_headings", False)  # headings that begin a line of body text
     pages = [p for p in range(first, last + 1) if p not in skip]
+    skip_regions = {int(k): [tuple(r) for r in v] for k, v in hints.get("skip_regions", {}).items()}
 
     def in_size(c, rule) -> bool:
         return rule.get("min_size", 0) - 0.1 <= c["size"] <= rule.get("max_size", 1_000) + 0.1
@@ -519,17 +554,25 @@ def extract_lines(pdf_path: str, hints: dict) -> list[Line]:
         return spec
 
     def page_lines(page, page_no: int, columns: int) -> list[Line]:
-        if columns == 1:
+        # `column_edges` ({pdf page: [x, ...]}): where that page's gutters are,
+        # for columns of unequal width (a leaflet's panels, one split where
+        # setup callouts sit side by side), instead of `columns` equal ones.
+        explicit = {int(k): sorted(v) for k, v in hints.get("column_edges", {}).items()}.get(page_no)
+        gutters = explicit if explicit is not None else [page.width / columns * i for i in range(1, columns)]
+        if not gutters:
             return to_lines(page.extract_text_lines(return_chars=True), page_no, 0)
         # Full-width lines (an intro paragraph across both columns) are read
         # whole; the stretches between them are read column by column, so
         # reading order stays top to bottom.
         out: list[Line] = []
-        mid = page.width / 2
-        full = [ln for ln in page.extract_text_lines(return_chars=True) if _is_full_width(ln, mid)]
+        edges = [0.0, *gutters, page.width]
+        full = [ln for ln in page.extract_text_lines(return_chars=True) if _is_full_width(ln, *gutters)]
+        if explicit is not None:  # a crossing line would be read whole across every column, or cut in two
+            crossing = next((ln for ln in page.extract_text_lines(return_chars=True) if _is_full_width(ln, *gutters, margin=0)), None)
+            if crossing is not None:
+                raise ValueError(f"column_edges: the line {crossing['text']!r} on page {page_no} crosses a gutter")
         full_keys = {_char_key(c) for ln in full for c in ln["chars"]}
         cols_only = page.filter(lambda o: o["object_type"] != "char" or _char_key(o) not in full_keys)
-        width = page.width / columns
         # `row_breaks` ({pdf page: [y, ...]}): heights where a page's stacked
         # blocks meet (setup steps above, turn rules below), each block read
         # column by column, like the stretches between full-width lines.
@@ -543,8 +586,8 @@ def extract_lines(pdf_path: str, hints: dict) -> list[Line]:
         for band in [*sorted([*full, *breaks], key=lambda b: b["top"]), None]:
             y_end = band["top"] if band else page.height
             if y_end > y:
-                for col in range(columns):
-                    region = cols_only.crop((col * width, y, (col + 1) * width, y_end))
+                for col, (x0, x1) in enumerate(zip(edges, edges[1:])):
+                    region = cols_only.crop((x0, y, x1, y_end))
                     out += to_lines(region.extract_text_lines(return_chars=True), page_no, col)
             if band:
                 if not band.get("row_break"):
@@ -563,6 +606,10 @@ def extract_lines(pdf_path: str, hints: dict) -> list[Line]:
 
         ocr_pages = [p for p in wanted if layout_for(p) == "ocr" or not has_text(pdf.pages[p - 1])]
         box_pages = [p for p in wanted if layout_for(p) == "boxes" and p not in ocr_pages]
+        for name, ok in [("column_edges", {"columns"}), ("skip_regions", {"columns", "rows", "table"})]:
+            for p in map(int, hints.get(name, {})):
+                if p in wanted and (p in ocr_pages or layout_for(p) not in ok):
+                    raise ValueError(f"{name}: page {p} isn't read with layout {' or '.join(sorted(ok))}, so it would be ignored")
         box_crops = {p: _crop_box(pdf.pages[p - 1], from_corner=True) for p in box_pages}
         for page_no in wanted:
             if page_no in box_pages or page_no in ocr_pages:
@@ -573,9 +620,14 @@ def extract_lines(pdf_path: str, hints: dict) -> list[Line]:
             crop = _crop_box(page)
             page = page.within_bbox(page.bbox).dedupe_chars()
             stray = _stray_spaces(page.chars)
+            # `skip_regions` ({pdf page: [[x0, top, x1, bottom], ...]}): areas whose
+            # text is left out (a caption beside the rules, whose lines would merge
+            # into theirs; credits; a story intro).
+            regions = skip_regions.get(page_no, [])
             page = page.filter(
-                lambda obj, crop=crop, stray=stray: keep(obj) and (
-                    obj["object_type"] != "char" or (_in_crop(obj, crop) and _char_key(obj) not in stray)))
+                lambda obj, crop=crop, stray=stray, regions=regions: keep(obj) and (
+                    obj["object_type"] != "char" or (_in_crop(obj, crop) and _char_key(obj) not in stray
+                                                     and not any(_in_crop(obj, r) for r in regions))))
             if layout_for(page_no) == "table":
                 by_page[page_no] = table_lines(page, page_no)
             else:
@@ -797,6 +849,8 @@ def _box_lines(pdf_path: str, pages: list[int], keep_char, crops: dict | None = 
                     continue  # outside the page or its crop box: invisible in print
                 if not keep_char(c):
                     continue
+                if c["text"].isspace() and chars and _is_ligature(chars[-1]["text"]) and _inside(c, chars[-1]):
+                    continue  # a space inside a ligature glyph ("ti me"), see _stray_spaces
                 key = (c["text"], round(c["x0"]), round(c["top"]))
                 if key in seen:
                     continue  # overprinted duplicate glyph (bold or outlined text drawn twice)
