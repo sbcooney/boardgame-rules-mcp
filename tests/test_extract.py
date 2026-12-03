@@ -315,7 +315,7 @@ def test_a_space_inside_a_ligature_is_dropped():
     from bgrules.extract import _char_key, _stray_spaces
 
     def char(t, x0, x1):
-        return {"text": t, "x0": x0, "x1": x1, "top": 10.0}
+        return {"text": t, "x0": x0, "x1": x1, "top": 10.0, "fontname": "Calibri", "size": 10.0}
 
     lig = [char("ti", 926.1, 932.22), char(" ", 929.16, 931.64), char("m", 932.22, 941.01)]
     assert _stray_spaces(lig) == {_char_key(lig[1])}
@@ -324,6 +324,21 @@ def test_a_space_inside_a_ligature_is_dropped():
     # A word space overlapping an ordinary letter's box stays (Frosthaven: "characters and").
     plain = [char("s", 10.0, 16.0), char(" ", 12.0, 14.5), char("a", 16.0, 19.0)]
     assert _stray_spaces(plain) == set()
+    # A zero-width word space at a ligature's right edge stays ("off the").
+    edge = [char("ff", 10.0, 16.0), char(" ", 16.0, 16.0), char("t", 18.5, 21.5)]
+    assert _stray_spaces(edge) == set()
+    # Only letters make a ligature: not an ellipsis or an unmapped glyph.
+    assert _stray_spaces([char("…", 10.0, 16.0), char(" ", 12.0, 14.5)]) == set()
+    assert _stray_spaces([char("(cid:12)", 10.0, 16.0), char(" ", 12.0, 14.5)]) == set()
+    # Matched by vertical overlap, not equal rounded tops (fonts with other ascents).
+    tall = [{**char("ti", 10.0, 16.0), "top": 10.6, "bottom": 21.0}, {**char(" ", 12.0, 14.5), "top": 10.4, "bottom": 20.0}]
+    assert _stray_spaces(tall) == {_char_key(tall[1])}
+    # A ligature in smaller print just below isn't on the space's line (Frosthaven p. 60).
+    below = [{**char("ff", 10.0, 16.0), "top": 16.0, "bottom": 23.5}, {**char(" ", 12.0, 14.5), "top": 10.0, "bottom": 20.2}]
+    assert _stray_spaces(below) == set()
+    # Nor is one in smaller print laid over the line (Frosthaven p. 60, "target value").
+    over = [{**char("fi", 10.0, 16.0), "top": 12.0, "bottom": 19.5, "size": 7.5}, {**char(" ", 12.0, 14.5), "top": 10.0, "bottom": 20.2}]
+    assert _stray_spaces(over) == set()
 
 
 def test_column_edges_split_a_page_where_given(tmp_path):
@@ -345,6 +360,20 @@ def test_column_edges_split_a_page_where_given(tmp_path):
     wide = make_pdf(tmp_path / "wide.pdf", [[("A line that runs right across the gutter.", "R", 10, 72, 700)]])
     with pytest.raises(ValueError, match="crosses a gutter"):
         extract_lines(str(wide), {"column_edges": {1: [150]}})
+    # So is one crossing by only a few points, which would be cut in two.
+    with pytest.raises(ValueError, match="crosses a gutter"):
+        extract_lines(str(pdf), {"body_size": [9, 11], "column_edges": {1: [80]}})
+
+
+def test_column_hints_on_pages_read_another_way_are_refused(tmp_path):
+    from bgrules.extract import extract_lines
+    from test_own_rulebook import make_pdf
+
+    pdf = make_pdf(tmp_path / "rules.pdf", [[("Rules text.", "R", 10, 72, 700)]])
+    with pytest.raises(ValueError, match="skip_regions: page 1"):
+        extract_lines(str(pdf), {"layout": "boxes", "skip_regions": {1: [[0, 0, 10, 10]]}})
+    with pytest.raises(ValueError, match="column_edges: page 1"):
+        extract_lines(str(pdf), {"layout": "rows", "column_edges": {1: [300]}})
 
 
 def test_skip_regions_leave_out_text_in_an_area(tmp_path):

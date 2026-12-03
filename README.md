@@ -435,7 +435,7 @@ Those defaults were worked out on the same games, so 80% is probably optimistic.
 | Meadow | 91% | 91% | 34% |
 | Frosthaven | 91% | 82% | 36% |
 | Century: Spice Road | 87% | 83% | 48% |
-| Patchwork | 84% | 28% | 24% |
+| Patchwork | 84% | 72% | 24% |
 
 Meadow's defaults were 89% before a fix it prompted: its Cambria font declares glyphs far deeper than they are (Cambria Math's metrics), which put each line's text box below the line itself, mixed bold headings into the text above them and placed highlights two lines low. Fonts with impossible metrics now get typical ones, for every rulebook.
 
