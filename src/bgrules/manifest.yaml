@@ -18,7 +18,8 @@
 # reading_note: how to read a document's text before citing it, sent to Claude
 # with every result quoting the document (`reading_notes`) and in list_games.
 # For text the rulebook leaves out on purpose, such as Frosthaven's blank
-# "Sticker N" boxes.
+# "Sticker N" boxes, or a publisher's correction with no text to index (a board
+# sticker, explained only on the publisher's page, such as Patchwork's).
 #
 # extraction hints (from the M0 spike):
 #   columns:       text columns per page; extract each separately, or lines
@@ -840,15 +841,23 @@ patchwork:
         - id: rules
           title: Rules (2014, Lookout / Mayfair Games)
           # "Rules" under Downloads on Lookout Games' Patchwork page. Lookout's server
-          # refuses downloads that don't come from a browser (403), so users fetch it:
+          # refuses this project's downloader (403), so users fetch it:
           # https://www.lookout-spiele.de/upload/en_patchwork.html_Rules_Patchwork_EN.pdf
           # Two spreads of three panels each, no page numbers: pages are the PDF's
-          # spreads. Lookout's 2017 correction (a sticker moving the first leather patch
-          # to a later space of the time board) is board art only, with no rules text,
-          # so it isn't indexed.
+          # spreads. Lookout's 2017 correction (stickers moving the first leather patch
+          # to a later space of the time board) changes the board, not the rules text,
+          # and has no text to index: the reading note passes on what Lookout's page says.
           source: user_supplied  # en_patchwork.html_Rules_Patchwork_EN.pdf
           download_page: https://www.lookout-spiele.de/en/games/patchwork.html
           expected_sha256: 045325d8717e566f2cdb85196c6ee2ced1c7d484a67e9fc109b042b853b98874
+          reading_note: >-
+            Lookout's 2017 correction moved the first leather patch's marked space later on
+            the time board (source: Lookout's Patchwork page,
+            https://www.lookout-spiele.de/en/games/patchwork.html). Copies printed before
+            then show it earlier; Lookout published stickers to update them. The rulebook
+            text is the same in both. When an answer involves where the leather (special)
+            patches go, mention this, say it comes from Lookout's web page rather than the
+            rulebook, and that which board a player has depends on their printing.
           extraction:
             layout: columns
             columns: 3  # panels
