@@ -297,3 +297,61 @@ def test_row_breaks_read_stacked_two_column_blocks_in_order(tmp_path):
     hints["row_breaks"] = {1: [89]}  # through the top lines
     with pytest.raises(ValueError, match="cuts through the line"):
         extract_lines(str(pdf), hints)
+
+
+def test_full_width_lines_cross_any_gutter_of_a_three_panel_leaflet():
+    # Patchwork: three panels with gutters at 1/3 and 2/3. A line inside the middle
+    # panel crosses the page's midline, but no gutter, so it's a column line.
+    gutters = (200, 400)
+    middle = _raw_line([(220 + i * 10, 227 + i * 10) for i in range(17)])
+    assert not _is_full_width(middle, *gutters)
+    assert _is_full_width(_raw_line([(150 + i * 10, 157 + i * 10) for i in range(12)]), *gutters)
+    two_panels = _raw_line([(150, 189), (215, 300)])  # a 26pt gutter at 200
+    assert not _is_full_width(two_panels, *gutters)
+
+
+def test_a_space_inside_a_ligature_is_dropped():
+    # Patchwork prints "time" with a "ti" ligature carrying a space inside its width: "ti me".
+    from bgrules.extract import _char_key, _stray_spaces
+
+    def char(t, x0, x1):
+        return {"text": t, "x0": x0, "x1": x1, "top": 10.0}
+
+    lig = [char("ti", 926.1, 932.22), char(" ", 929.16, 931.64), char("m", 932.22, 941.01)]
+    assert _stray_spaces(lig) == {_char_key(lig[1])}
+    fi = [char("ﬁ", 10.0, 16.0), char(" ", 12.0, 14.5), char("r", 16.0, 19.0)]
+    assert _stray_spaces(fi) == {_char_key(fi[1])}
+    # A word space overlapping an ordinary letter's box stays (Frosthaven: "characters and").
+    plain = [char("s", 10.0, 16.0), char(" ", 12.0, 14.5), char("a", 16.0, 19.0)]
+    assert _stray_spaces(plain) == set()
+
+
+def test_column_edges_split_a_page_where_given(tmp_path):
+    # Patchwork p. 1: setup callouts side by side, at unequal widths
+    from bgrules.extract import extract_lines
+    from test_own_rulebook import make_pdf
+
+    pdf = make_pdf(tmp_path / "rules.pdf", [[
+        ("Left one.", "R", 10, 72, 700), ("Right one.", "R", 10, 250, 700),
+        ("Left two.", "R", 10, 72, 688), ("Right two.", "R", 10, 250, 688),
+    ]])
+    hints = {"body_size": [9, 11]}
+    assert [ln.text for ln in extract_lines(str(pdf), hints)] == ["Left one. Right one.", "Left two. Right two."]
+    hints["column_edges"] = {1: [230]}
+    assert [ln.text for ln in extract_lines(str(pdf), hints)] == ["Left one.", "Left two.", "Right one.", "Right two."]
+    hints["column_edges"] = {"1": [230]}  # a quoted page number works too
+    assert [ln.column for ln in extract_lines(str(pdf), hints)] == [0, 0, 1, 1]
+    # A line across a given gutter would be read whole, across every column: refused.
+    wide = make_pdf(tmp_path / "wide.pdf", [[("A line that runs right across the gutter.", "R", 10, 72, 700)]])
+    with pytest.raises(ValueError, match="crosses a gutter"):
+        extract_lines(str(wide), {"column_edges": {1: [150]}})
+
+
+def test_skip_regions_leave_out_text_in_an_area(tmp_path):
+    # Patchwork p. 2: an example caption beside the rules, credits, a story intro
+    from bgrules.extract import extract_lines
+    from test_own_rulebook import make_pdf
+
+    pdf = make_pdf(tmp_path / "rules.pdf", [[("Rules text.", "R", 10, 72, 700), ("Caption.", "R", 10, 250, 700)]])
+    hints = {"body_size": [9, 11], "skip_regions": {1: [[240, 80, 400, 100]]}}  # from the top of the page
+    assert [ln.text for ln in extract_lines(str(pdf), hints)] == ["Rules text."]

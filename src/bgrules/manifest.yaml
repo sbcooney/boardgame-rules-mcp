@@ -41,6 +41,13 @@
 #                  page's stacked blocks meet, for `columns` pages laid out as
 #                  two-column blocks one above the other: each block is read
 #                  column by column before the next
+#   column_edges:  {pdf page: [x, ...]} where that page's gutters are (points
+#                  from the left), for columns of unequal width, such as a
+#                  leaflet panel split between side-by-side callouts. No line
+#                  may cross one
+#   skip_regions:  {pdf page: [[x0, top, x1, bottom], ...]} areas whose text
+#                  is left out (columns layout): a caption beside the rules
+#                  whose lines would merge into theirs, credits, a story intro
 #   column_continuations: a line left of the current heading's column goes back
 #                  to the section headed above it in its own column
 #   side_titles:   {pdf page: title} for page titles printed sideways, one
@@ -822,3 +829,52 @@ century-spice-road:
             body_fonts: [MinionPro-Regular, MinionPro-It]
             body_size: [4.9, 9]
             captions: [{name: MinionPro-Bold, min_size: 8.4, max_size: 8.6}]
+
+patchwork:
+  name: Patchwork
+  synonyms:
+    leather: [special]  # the components list: "5 special patches (leather patches)"
+  editions:
+    "2014":
+      docs:
+        - id: rules
+          title: Rules (2014, Lookout / Mayfair Games)
+          # "Rules" under Downloads on Lookout Games' Patchwork page. Lookout's server
+          # refuses downloads that don't come from a browser (403), so users fetch it:
+          # https://www.lookout-spiele.de/upload/en_patchwork.html_Rules_Patchwork_EN.pdf
+          # Two spreads of three panels each, no page numbers: pages are the PDF's
+          # spreads. Lookout's 2017 correction (a sticker moving the first leather patch
+          # to a later space of the time board) is board art only, with no rules text,
+          # so it isn't indexed.
+          source: user_supplied  # en_patchwork.html_Rules_Patchwork_EN.pdf
+          download_page: https://www.lookout-spiele.de/en/games/patchwork.html
+          expected_sha256: 045325d8717e566f2cdb85196c6ee2ced1c7d484a67e9fc109b042b853b98874
+          extraction:
+            layout: columns
+            columns: 3  # panels
+            # Page 1's setup panel has numbered callouts around a picture, side by side:
+            # split it where callouts 1-5 (left) meet 6-8 (right). Page 2's Components
+            # panel labels pieces in three columns.
+            column_edges: {1: [400, 538, 1077], 2: [538, 1077, 1240, 1325]}
+            skip_regions:
+              1: [[455, 160, 530, 192]]  # setup callout 8, "Now you are ready to go!"
+              2:
+                # Example captions beside step 5 and Button Income: their lines would merge
+                # into the rules beside them. Then the credits, and the cover's story intro.
+                - [345, 50, 500, 100]
+                - [340, 345, 520, 392]
+                - [560, 360, 800, 445]
+                - [1095, 135, 1610, 255]
+            heading_fonts:
+              - {name: Chocolate, min_size: 13}  # "Setup", "Course of Play"
+              - {name: Calibri, min_size: 13.5, max_size: 14.1}  # "A: Advance and Receive Buttons", "Scoring"
+            subheadings:
+              # Action B's numbered steps; the time board's events, run in with their text
+              - pattern: '^(\d\. [A-Z].*|Special Patch:|Button Income:.*)$'
+                fonts: [Calibri-Bold, Arial-BoldMT]
+                min_size: 10.9
+                max_size: 13.1
+                min_share: 0.3
+            # Rules and captions 11pt; callout numbers 16pt and the Lookout address 6pt are left out.
+            body_fonts: [Calibri]
+            body_size: [10, 12]

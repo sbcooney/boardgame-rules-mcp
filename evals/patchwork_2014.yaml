@@ -1,0 +1,165 @@
+# Patchwork eval questions (2014 rules, Lookout / Mayfair Games).
+#
+# Same format as catan_2020.yaml: short rulings in our own words, checked
+# against the indexed rulebook text, and the sections that settle each one.
+# Patchwork's one synonym (leather -> special) comes from its components list,
+# not from these questions.
+game: patchwork
+edition: "2014"
+game_name: Patchwork
+edition_desc: rules (2014)
+
+core: [
+  pw-start-buttons, pw-first-player, pw-neutral-start, pw-turn-order, pw-advance-income,
+  pw-choose-three, pw-tie-space, pw-special-tile, pw-score, pw-tiebreak,
+  pw-vocab-pass, pw-na-tokens-run-out,
+]
+
+questions:
+  # ---- lookup ----------------------------------------------------------
+  - id: pw-start-buttons
+    category: lookup
+    question: How many buttons does each player start with?
+    answer: 5, with a quilt board and a time token; the rest stay in the supply.
+    sections: ["Setup"]
+  - id: pw-first-player
+    category: lookup
+    question: Who goes first?
+    answer: The player who last used a needle.
+    sections: ["Setup"]
+  - id: pw-neutral-start
+    category: lookup
+    question: Where does the neutral token start?
+    answer: Between the smallest patch (1x2) and the next patch clockwise.
+    sections: ["Setup"]
+  - id: pw-leather-setup
+    category: lookup
+    question: Where do the leather patches go at setup?
+    answer: On the marked spaces of the time board.
+    sections: ["Setup"]
+  - id: pw-patch-count
+    category: lookup
+    question: How many patches are in the game?
+    answer: 33 (plus 5 special leather patches).
+    sections: ["Components"]
+  - id: pw-two-actions
+    category: lookup
+    question: What can I do on my turn?
+    answer: Either advance and receive buttons (A), or take and place a patch (B).
+    sections: ["Course of Play"]
+  - id: pw-pay
+    category: lookup
+    question: Where do the buttons I pay for a patch go?
+    answer: To the supply.
+    sections: ["B: Take and Place a Patch > 3. Pay for the Patch"]
+  - id: pw-game-end
+    category: lookup
+    question: When does the game end?
+    answer: After both time tokens reach the last space of the time board.
+    sections: ["End of the Game"]
+
+  # ---- edge cases --------------------------------------------------------
+  - id: pw-turn-order
+    category: edge
+    question: Can a player take several turns in a row?
+    answer: Yes; whoever's time token is furthest behind takes the turn.
+    sections: ["Course of Play"]
+  - id: pw-tie-space
+    category: edge
+    question: If both time tokens are on the same space, who goes next?
+    answer: The player whose token is on top.
+    sections: ["Course of Play"]
+  - id: pw-stack-order
+    category: edge
+    question: If I land on the same space as my opponent, where does my token go?
+    answer: On top of theirs.
+    sections: ["B: Take and Place a Patch > 5. Move Your Time Token"]
+  - id: pw-advance-income
+    category: edge
+    question: How many buttons do I get for advancing?
+    answer: 1 per space moved, to the space directly in front of the opponent's token.
+    sections: ["A: Advance and Receive Buttons"]
+  - id: pw-choose-three
+    category: edge
+    question: Which patches can I choose from?
+    answer: The three in front of the neutral token, in clockwise order.
+    sections: ["B: Take and Place a Patch > 1. Choose a Patch"]
+  - id: pw-rotate
+    category: edge
+    question: Can I rotate or flip a patch before placing it?
+    answer: Yes, you may turn it any way you like; patches may not overlap.
+    sections: ["B: Take and Place a Patch > 4. Place the Patch on Your Quilt Board"]
+  - id: pw-time-cost
+    category: edge
+    question: How far does my time token move after I place a patch?
+    answer: The number of spaces shown on the patch's label.
+    sections: ["B: Take and Place a Patch > 5. Move Your Time Token"]
+  - id: pw-income-trigger
+    category: edge
+    question: When do I get button income?
+    answer: Whenever your time token moves onto or past a marked button space; you receive buttons per the patches on your quilt board.
+    sections: ["The Time Board", "The Time Board > Button Income:"]
+  - id: pw-leather-use
+    category: edge
+    question: What happens when I pass a space with a leather patch?
+    answer: Take that special patch and place it on your quilt board immediately; only they fill single spaces.
+    sections: ["The Time Board > Special Patch:"]
+  - id: pw-special-tile
+    category: edge
+    question: Who gets the 7x7 bonus tile and what is it worth?
+    answer: The first player to completely fill a 7x7 square; 7 points.
+    sections: ["The Special Tile"]
+  - id: pw-overshoot
+    category: edge
+    question: What if my move would go past the last space of the time board?
+    answer: The token stops on the last space; with action A you only get buttons for spaces actually moved.
+    sections: ["End of the Game"]
+  - id: pw-score
+    category: edge
+    question: How is the final score calculated?
+    answer: Buttons left plus the special tile, minus 2 points per empty space on the quilt board.
+    sections: ["Scoring"]
+  - id: pw-tiebreak
+    category: edge
+    question: What breaks a tie at the end?
+    answer: The player who reached the final space of the time board first wins.
+    sections: ["Scoring"]
+
+  # ---- vocab: players' words, not the rulebook's -----------------------
+  - id: pw-vocab-pass
+    category: vocab
+    question: What happens when I pass instead of buying a piece?
+    answer: Action A, advance and receive buttons.
+    sections: ["A: Advance and Receive Buttons"]
+  - id: pw-vocab-money
+    category: vocab
+    question: How much money do I start with?
+    answer: 5 buttons.
+    sections: ["Setup"]
+  - id: pw-vocab-bonus
+    category: vocab
+    question: How do I get the 7 point bonus?
+    answer: Be first to fill a 7x7 square of your quilt board.
+    sections: ["The Special Tile"]
+  - id: pw-vocab-single
+    category: vocab
+    question: How do I fill a single hole in my quilt?
+    answer: Only with a special (leather) patch.
+    sections: ["The Time Board > Special Patch:"]
+
+  # ---- not addressed by the rulebook -----------------------------------
+  - id: pw-na-tokens-run-out
+    category: not_addressed
+    question: What if the bank runs out of 1-button tiles?
+    answer: null
+    sections: []
+  - id: pw-na-move-patch
+    category: not_addressed
+    question: Can I move a patch after placing it on my quilt board?
+    answer: null
+    sections: []
+  - id: pw-na-three-players
+    category: not_addressed
+    question: How do we play with three players?
+    answer: null
+    sections: []
