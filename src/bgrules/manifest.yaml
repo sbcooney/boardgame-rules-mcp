@@ -887,3 +887,66 @@ patchwork:
             # Rules and captions 11pt; callout numbers 16pt and the Lookout address 6pt are left out.
             body_fonts: [Calibri]
             body_size: [10, 12]
+
+potion-explosion:
+  name: Potion Explosion
+  synonyms:
+    ball: [marble, ingredient]
+    machine: [dispenser]
+    ramp: [dispenser, slide]
+    chute: [slide, track]
+    column: [slide, track]
+    combo: [explosion, chain]
+    pop: [explode, explosion]
+    grab: [take]
+    recipe: [potion]
+    hint: [little help]
+    joker: [little help]
+    bonus: [skill]
+    achievement: [skill]
+    storage: [pool]
+    flask: [pool]
+  editions:
+    "2024":
+      docs:
+        - id: rulebook
+          title: Rulebook (v3.2, 2024)
+          # "Rules" on Horrible Guild's Potion Explosion product page
+          # (https://horribleguild.com/us/product/potion-explosion/), a Dropbox file link;
+          # dl=1 serves the PDF itself.
+          url: https://www.dropbox.com/scl/fi/kq0lgp6on0plqerurl1zb/PE_Rulebook_ENG_v32.pdf?rlkey=aug72sx82x4h82hyo6hino4uq&dl=1
+          sha256: 65494a546129aa2ea3f8e49cd7271fcc3e7b04c7b5659cc2a169da22940196c8
+          extraction:
+            # Free-form pages read as text boxes; pages 5-7 put the rules in one column
+            # and the Professor's notes, examples and picture captions in the other,
+            # which boxes would read first or last on the page. There each stretch of
+            # the page is read rules-then-sidebar, so a note follows the rule beside it.
+            layout:
+              - {pages: [3, 4], layout: boxes}
+              - {pages: [8, 12], layout: boxes}
+            columns: 2
+            column_edges: {5: [345], 6: [400], 7: [340]}
+            row_breaks:
+              6: [185, 514]  # Little Help | Using the Ingredients | Completing a Potion
+              7: [215, 540]  # tip beside "Using a Potion..." stays in Drinking; note beside End of Turn
+            skip_regions:
+              5: [[0, 85, 345, 710]]  # the explosion example's pictures, captions and step numbers
+              6:
+                - [410, 145, 500, 180]  # "A Little Help token" label
+                - [550, 270, 665, 315]  # "Place marbles on holes of the corresponding color..." label
+                - [410, 510, 700, 700]  # labels of the Potion tile diagram
+              7:
+                - [55, 80, 320, 165]  # "A Completed potion", "The same potion, after drinking it"
+                - [70, 490, 140, 520]  # "Refilling the Dispenser" picture label
+            content_pages: [3, 12]  # page 1 is the cover, page 2 the story intro
+            skip_pages: [10, 11]  # box insert and credits; the product line
+            inline_boxes: true  # setup step 4: "(marked with the [icon] symbol) per player"
+            # Contact lines at the foot of page 9; a picture label on page 8.
+            skip_text: ['(info@|customercare@)?horribleguild\.com', 'If you have any issues, please contact us at:', 'A Skill token']
+            heading_fonts:
+              - {name: SlabSerifHPLHS, min_size: 23.5, max_size: 24.5, part: true}  # page titles: "• GAME SETUP •"
+              - {name: SlabSerifHPLHS, min_size: 13.5, max_size: 16.5}  # "TAKING INGREDIENTS", potion names
+            # Rules 11pt; the Professor's notes 9pt (Caslon). Left out: the Latin subtitles
+            # (Voluta 30pt) and the Dispenser's lettering.
+            body_fonts: [MinionPro-Regular, MinionPro-It, MinionPro-Bold, ACaslonPro-SemiboldItalic, ACaslonPro-Bold, ProgressiveText_HG]
+            body_size: [7.9, 12.5]

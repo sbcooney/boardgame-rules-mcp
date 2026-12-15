@@ -97,10 +97,10 @@ def test_two_page_spreads_are_cited_by_printed_page(tmp_path, monkeypatch):
          ("2", "R", 10, 30, 30), ("3", "R", 10, 1190, 30)],
         [("Winning the Game", "R", 16), ("The first player to reach 30 points wins.", "R", 10)],
     ], sizes=[(612, 792), (1224, 792), (612, 792)])
-    ingest.add("Potion Explosion", file=str(pdf), log=quiet)
-    hints = manifest.user_games()["potion-explosion"]["editions"][ingest.OWN_EDITION]["docs"][0]["extraction"]
+    ingest.add("Brew Masters", file=str(pdf), log=quiet)
+    hints = manifest.user_games()["brew-masters"]["editions"][ingest.OWN_EDITION]["docs"][0]["extraction"]
     assert hints["spreads"] == [2, 2] and "printed_page_offset" not in hints
-    assert printed_pages("potion-explosion", ("potion scores points", "turn round ends", "reach 30 points")) == {
+    assert printed_pages("brew-masters", ("potion scores points", "turn round ends", "reach 30 points")) == {
         "Setup": 1, "Taking a Turn": 2, "Scoring": 3, "Winning the Game": 4}
 
 
@@ -113,8 +113,8 @@ def test_spreads_without_a_cover_count_from_their_printed_numbers(tmp_path, monk
         [("Taking a Turn", "R", 16), *BODY, ("4", "R", 10, 30, 30), ("5", "R", 10, 1190, 30)],
         [("Winning the Game", "R", 16), ("The first player to reach 30 points wins.", "R", 10)],
     ], sizes=[(1224, 792), (1224, 792), (612, 792)])
-    ingest.add("Potion Explosion", file=str(pdf), log=quiet)
-    assert printed_pages("potion-explosion", ("potion scores points", "turn round ends", "reach 30 points")) == {
+    ingest.add("Brew Masters", file=str(pdf), log=quiet)
+    assert printed_pages("brew-masters", ("potion scores points", "turn round ends", "reach 30 points")) == {
         "Setup": 2, "Scoring": 3, "Taking a Turn": 4, "Winning the Game": 6}
 
 
@@ -126,8 +126,8 @@ def test_a_file_of_only_spreads_is_found_by_its_page_numbers(tmp_path, monkeypat
          ("2", "R", 10, 30, 30), ("3", "R", 10, 1190, 30)],
         [("Taking a Turn", "R", 16), *BODY, ("4", "R", 10, 30, 30), ("5", "R", 10, 1190, 30)],
     ], sizes=[(1224, 792)] * 2)
-    ingest.add("Potion Explosion", file=str(pdf), log=quiet)
-    assert printed_pages("potion-explosion", ("potion scores points", "turn round ends")) == {
+    ingest.add("Brew Masters", file=str(pdf), log=quiet)
+    assert printed_pages("brew-masters", ("potion scores points", "turn round ends")) == {
         "Setup": 2, "Scoring": 3, "Taking a Turn": 4}
     # Landscape pages without facing page numbers are single pages.
     plain = make_pdf(tmp_path / "landscape.pdf", [BODY] * 3, sizes=[(792, 612)] * 3)
@@ -141,24 +141,24 @@ def test_copies_added_earlier_gain_new_defaults_and_keep_their_tuning(tmp_path, 
         [("Taking a Turn", "R", 16), *BODY, ("Scoring", "R", 16, 700), ("Each potion scores its points.", "R", 10, 700)],
         [("Winning the Game", "R", 16), ("The first player to reach 30 points wins.", "R", 10)],
     ], sizes=[(612, 792), (1224, 792), (612, 792)])
-    ingest.add("Potion Explosion", file=str(pdf), log=quiet)
+    ingest.add("Brew Masters", file=str(pdf), log=quiet)
 
     def saved_hints():
-        return manifest.user_games()["potion-explosion"]["editions"][ingest.OWN_EDITION]["docs"][0]["extraction"]
+        return manifest.user_games()["brew-masters"]["editions"][ingest.OWN_EDITION]["docs"][0]["extraction"]
 
     def older_copy():  # as added before spreads were detected, then tuned by hand
         games = manifest.user_games()
-        hints = games["potion-explosion"]["editions"][ingest.OWN_EDITION]["docs"][0]["extraction"]
+        hints = games["brew-masters"]["editions"][ingest.OWN_EDITION]["docs"][0]["extraction"]
         del hints["spreads"]
         hints["heading_max_words"] = 8
         manifest.save_user_games(games)
 
     older_copy()
-    ingest.add("potion-explosion", log=quiet)  # re-index the installed copy
+    ingest.add("brew-masters", log=quiet)  # re-index the installed copy
     assert saved_hints()["spreads"] == [2, 2] and saved_hints()["heading_max_words"] == 8
-    assert printed_pages("potion-explosion", ("potion scores points",))["Scoring"] == 3
+    assert printed_pages("brew-masters", ("potion scores points",))["Scoring"] == 3
     older_copy()
-    ingest.add("Potion Explosion", file=str(pdf), log=quiet)  # or add a new copy
+    ingest.add("Brew Masters", file=str(pdf), log=quiet)  # or add a new copy
     assert saved_hints()["spreads"] == [2, 2] and saved_hints()["heading_max_words"] == 8
     # A re-index that fails leaves the saved hints as they were.
     older_copy()
@@ -169,7 +169,7 @@ def test_copies_added_earlier_gain_new_defaults_and_keep_their_tuning(tmp_path, 
 
     monkeypatch.setattr(ingest, "extract_lines", no_ocr)
     with pytest.raises(ingest.IngestError, match="need OCR"):
-        ingest.add("potion-explosion", log=quiet)
+        ingest.add("brew-masters", log=quiet)
     assert saved_hints() == before
 
 
