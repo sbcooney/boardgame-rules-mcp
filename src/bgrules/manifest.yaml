@@ -957,3 +957,76 @@ potion-explosion:
             # (Voluta 30pt) and the Dispenser's lettering.
             body_fonts: [MinionPro-Regular, MinionPro-It, MinionPro-Bold, ACaslonPro-SemiboldItalic, ACaslonPro-Bold, ProgressiveText_HG]
             body_size: [7.9, 12.5]
+
+lost-cities:
+  name: Lost Cities
+  synonyms:
+    # wager cards: "investment cards" in older English editions; players say handshakes
+    handshake: [wager]
+    investment: [wager]
+    bet: [wager]
+    multiplier: [wager]
+    deck: [draw pile]
+    stack: [draw pile, discard pile]
+    lane: [column, expedition]
+    row: [column, expedition]
+    track: [column, expedition]
+    penalty: [cost]
+    deal: [give]
+    round: [game]
+    suit: [color]
+    colour: [color]
+  editions:
+    "2019":
+      docs:
+        - id: rules
+          title: Rules (Thames & Kosmos, 2019)
+          # Thames & Kosmos' manual for "Lost Cities: The Card Game" (691821), "The
+          # Original Card Game" with the purple sixth expedition for the long game,
+          # linked from its product page
+          # (https://thamesandkosmos.com/products/lost-cities-card-game-with-6th-expedition);
+          # the same file is at thamesandkosmos.com/manuals/full/691821_LC_Card_Game.pdf.
+          url: https://cdn.shopify.com/s/files/1/0104/6331/3977/files/691821_LC_Card_Game.pdf
+          sha256: 66b2ce03a3998df96028f8028435372363f6af9671d9c55c7ae3a44ee6326d72
+          extraction:
+            layout: columns
+            columns: 2
+            # Page 2 is two blocks of two columns: Preparation | Object of the Game, then
+            # Sequence of Play | 1. Play a Card, with the board diagram between them.
+            row_breaks: {2: [300]}
+            skip_regions:
+              2: [[10, 165, 538, 350]]  # the board diagram's labels
+              3: [[10, 165, 30, 180]]  # "or" between the two options' pictures
+              4:
+                - [260, 170, 538, 345]  # the scoring example's table
+                - [10, 265, 260, 470]  # the designer's bio and thanks
+            heading_fonts:
+              - {name: Acme-Regular, min_size: 15.5}  # "Preparation", "End of the Game and Scoring"
+            subheadings:
+              - {fonts: [FagoOT-CondBold], min_size: 11.5, max_size: 12.5}  # "1. Play a Card", "Variant: Long Game ..."
+            # Rules 10pt. Left out: the cover's curved title, the board diagram's labels
+            # (14pt), the scoring example's table (8-10.7pt) and the credits (7pt).
+            body_fonts: [FagoOT-Cond]
+            body_size: [9.5, 10.5]
+        # Variants from the same product page: one page each (2016), changing the base
+        # rules, so they apply only when played.
+        - id: four-player
+          title: 4-Player Rules (Thames & Kosmos, 2016)
+          optional: true
+          url: https://cdn.shopify.com/s/files/1/0104/6331/3977/files/Lost-Cities-4Player-Rules.pdf
+          sha256: 977d5738bc65dfc27eeea2bf9a4e8fd5b9446ea97a59413df97f4a6040218e8a
+          extraction: &lc_variant
+            layout: columns
+            columns: 1
+            heading_fonts:
+              - {name: Clerface-Bold, min_size: 17.5}  # "Rules", "Conventions"
+            # Rules 12pt; the closing "Please note" 10pt. HelveticaNeue sets the bullets.
+            body_fonts: [Clerface-Regular, Clerface-Bold, HelveticaNeue]
+            body_size: [9.5, 12.5]
+            skip_text: ['©Dr\. Reiner Knizia\. All rights reserved\. www\.thamesandkosmos\.com']
+        - id: solitaire
+          title: Solitaire Rules (Thames & Kosmos, 2016)
+          optional: true
+          url: https://cdn.shopify.com/s/files/1/0104/6331/3977/files/Lost-Cities-Solitare-Rules.pdf
+          sha256: 6dbaef943d8e213a387788bbb60b35b4f2542e80d33557ce2e850570d559c60c
+          extraction: *lc_variant
