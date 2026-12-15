@@ -675,14 +675,17 @@ def extract_lines(pdf_path: str, hints: dict) -> list[Line]:
         by_page.setdefault(page_no, []).extend(to_lines([raw], page_no, box_no))
     for page_no, regions in sorted(region_crops.items()):
         for i, region in enumerate(regions):
-            skips = region_skips[page_no]
+            skips, read = region_skips[page_no], []
             for _, box_no, raw in _box_lines(pdf_path, [page_no],
                                              lambda c, skips=skips: keep_char(c) and not any(_in_crop(c, r) for r in skips),
                                              crops={page_no: region}, figure_text=hints.get("figure_text", False),
                                              line_margin=hints.get("line_margin", 0.5),
                                              inline_boxes=hints.get("inline_boxes", False)):
                 # numbered past the page's columns, so each box keeps its own highlight
-                by_page[page_no].extend(to_lines([raw], page_no, BOX_REGION_COLUMNS * (i + 1) + box_no))
+                read += to_lines([raw], page_no, BOX_REGION_COLUMNS * (i + 1) + box_no)
+            # A title inside the area (set beside the grid's first label) heads it,
+            # wherever pdfminer's box order puts it.
+            by_page[page_no] += sorted(read, key=lambda ln: not (ln.is_heading or ln.is_part))
     for page_no, lines in _ocr_lines(pdf_path, ocr_pages, hints.get("ocr", {})):
         by_page[page_no] = lines
     _add_side_titles(by_page, hints.get("side_titles", {}))

@@ -53,7 +53,8 @@
 #                  whose lines would merge into theirs, credits, a story intro
 #   box_regions:   {pdf page: [[x0, top, x1, bottom], ...]} areas of a `columns`
 #                  page laid out free-form (a grid of labelled icons whose rows
-#                  don't line up), read as text boxes after the rest of the page
+#                  don't line up), read as text boxes after the rest of the page;
+#                  a title inside one comes first
 #   column_continuations: a line left of the current heading's column goes back
 #                  to the section headed above it in its own column
 #   side_titles:   {pdf page: title} for page titles printed sideways, one
@@ -1177,3 +1178,48 @@ dead-of-winter:
             subheadings:
               - {pattern: '^\d+\.\d+\.[1-9] ', fonts: [MinionPro-BoldCn], min_size: 11.5, max_size: 12.5}
             body_fonts: [MinionPro]
+
+dead-of-winter-the-long-night:
+  name: "Dead of Winter: The Long Night"
+  editions:
+    "2016":
+      docs:
+        - id: rulebook
+          title: Rulebook
+          # Plaid Hat Games' media server, like Dead of Winter's.
+          url: https://media.plaidhatgames.com/old_images/games/dead-of-winter/rules-tln.pdf
+          sha256: dc9002541e8cd7e7273a7ae2d00320fa9b021fd9e77e7e9a0d482999360190e6
+          extraction:
+            layout: columns
+            columns: 2
+            # Laid out like Dead of Winter's rulebook (see there). Page 4's grid starts
+            # beside its ADDITIONAL COMPONENTS title ("Action Dice:"), so the area
+            # takes the title in too.
+            box_regions: {4: [[0, 394, 576, 756]]}
+            row_breaks: {9: [540]}
+            skip_text: ['GAMEPLAY VARIANTS']
+            run_in_headings: true  # "GAME BOARD: The game board is made up of ..."
+            # Page 1 is the cover; page 24 the index and credits.
+            content_pages: [2, 23]
+            heading_fonts:
+              - {name: HeadlineHPLHS-One, min_size: 23.5}  # "GAME SETUP", "THE RAXXON MODULE"
+              - {name: HeadlineTwoHPLHS, min_size: 18.5, max_size: 19.5}  # "COLONY BOARD", "BANDITS' HIDEOUT"
+            subheadings:
+              - pattern: >-
+                  ^(?:\d\. |• )?(?:Reveal Crisis|Roll Action Dice|Player Turns|Attack|Search|Barricade|Clean
+                  Waste|Attract|Survivor Ability|Play a Card|Add a Card to the Crisis|Move a Survivor|Spend Food
+                  Tokens|Request|Hand Off|Vote to Exile|Pay Food|Check Waste|Resolve Crisis|Add Zombies|Check
+                  Main Objective|Move Round Tracker|Pass First Player Token|Blank|Wound|Frostbite|Bitten|Option
+                  1|Option 2):
+                fonts: [HeadlineTwoHPLHS]
+                min_size: 12.5
+                max_size: 13.5
+                min_share: 0.1
+              # The special scenarios' stages: "The next section should be read once
+              # Special Main Objective R1 has been completed."
+              - {fonts: [HeadlineHPLHS-One], min_size: 9.5, max_size: 10.5}
+            # Rules 10pt (Ingleby; the scenarios' story in bold italic), labels and
+            # scenario stage notes in the headline fonts. Left out: text inside card
+            # pictures and diagrams (under 7pt), callout numbers and "Example" titles (Edo).
+            body_fonts: [Ingleby-Survivor-Chronicles, HeadlineTwoHPLHS, HeadlineHPLHS-One, MyriadPro]
+            body_size: [9.5, 13.5]
