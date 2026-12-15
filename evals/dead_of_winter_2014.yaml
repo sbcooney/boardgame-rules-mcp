@@ -10,6 +10,8 @@ game_name: "Dead of Winter: A Crossroads Game"
 edition_desc: rulebook and FAQ v1.1 (Plaid Hat Games, 2014-2015), Warring Colonies expansion (2017)
 # `in_play` says which documents a player would have on the table (used by
 # `retrieval.py --in-play`).
+# `document` names the one document whose sections count for a question, where
+# the base rulebook and Warring Colonies share a section name ("Game Setup").
 in_play: [rulebook, faq]
 
 core: [
@@ -26,16 +28,19 @@ questions:
     sections: ["Player Turns Phase > Roll Action Dice:"]
   - id: dow-setup-hand
     category: lookup
+    document: rulebook
     question: How many starting item cards does each player get?
     answer: Five.
     sections: ["Game Setup"]
   - id: dow-setup-survivors
     category: lookup
+    document: rulebook
     question: How many survivors does each player start with?
     answer: Deal 4, keep 2; one becomes the group leader, the other a follower.
     sections: ["Game Setup"]
   - id: dow-first-player
     category: lookup
+    document: rulebook
     question: Who goes first?
     answer: The player whose group leader has the highest influence value.
     sections: ["Game Setup"]
@@ -202,6 +207,7 @@ questions:
   # ---- Warring Colonies (optional) -----------------------------------------
   - id: dow-wc-players
     category: guide
+    document: warring-colonies
     in_play: [rulebook, faq, warring-colonies]
     question: How many players can play Warring Colonies?
     answer: 4 to 11.

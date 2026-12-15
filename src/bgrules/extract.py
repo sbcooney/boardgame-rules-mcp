@@ -398,11 +398,13 @@ def extract_lines(pdf_path: str, hints: dict) -> list[Line]:
     def is_heading_char(c, text: str | None = None) -> bool:
         return any(in_heading_rule(c, h, text) for h in heading_fonts)
 
-    def uppercase_only(c) -> bool:
-        return any(h.get("uppercase") and h["name"] in c["fontname"] and in_size(c, h) for h in heading_fonts)
+    def uppercase_only(c, text: str) -> bool:
+        return any(h.get("uppercase") and in_heading_rule(c, h, text) for h in heading_fonts)
 
     def keep_char(c) -> bool:
-        if is_heading_char(c) or any(_matches(c["fontname"], r.get("fonts", [])) and in_size(c, r) for r in sub_rules):
+        # A heading rule keeps its characters whatever their line says: its
+        # `pattern` decides only which lines are headings.
+        if any(h["name"] in c["fontname"] and in_size(c, h) for h in heading_fonts) or any(_matches(c["fontname"], r.get("fonts", [])) and in_size(c, r) for r in sub_rules):
             return True
         # Body text only in body fonts at body sizes: drops card art, sidebars,
         # decorative borders, watermarks and oversized diagram symbols.
@@ -437,7 +439,7 @@ def extract_lines(pdf_path: str, hints: dict) -> list[Line]:
                 continue
             # A table row (see _merge_tables) is never a heading, even in bold.
             heading = not ln.get("table") and sum(is_heading_char(c, ln["text"]) for c in chars) > len(chars) / 2
-            if heading and any(uppercase_only(c) for c in chars) and any(ch.islower() for ch in ln["text"]):
+            if heading and any(uppercase_only(c, ln["text"]) for c in chars) and any(ch.islower() for ch in ln["text"]):
                 # An `uppercase: true` heading font in normal case is flavor
                 # text, not a heading: keep it as ordinary text.
                 heading = False
@@ -468,13 +470,13 @@ def extract_lines(pdf_path: str, hints: dict) -> list[Line]:
                 # continues on the same line ("Ally cards appear only in ..."):
                 # the heading's words become the section title, and the whole
                 # line stays in the body so the text remains verbatim.
-                lead = next((i for i, c in enumerate(chars) if not is_heading_char(c)), len(chars))
+                lead = next((i for i, c in enumerate(chars) if not is_heading_char(c, ln["text"])), len(chars))
                 visible = sum(bool(c["text"].strip()) for c in chars[:lead])  # space glyphs aside
                 if lead >= 2 and lead < len(chars) and visible:
                     title = _leading_text(ln["text"], chars[:lead])
                     if re.search(r"[A-Za-z]{2}", title):
                         head = chars[:lead]
-                        is_part = sum(any(h.get("part") and h["name"] in c["fontname"] and in_size(c, h) for h in heading_fonts) for c in head) > lead / 2
+                        is_part = sum(any(h.get("part") and in_heading_rule(c, h, ln["text"]) for h in heading_fonts) for c in head) > lead / 2
                         out.append(Line(text=title, page=page_no, column=column,
                                         bbox=(min(c["x0"] for c in head), min(c["top"] for c in head), max(c["x1"] for c in head), max(c["bottom"] for c in head)),
                                         is_heading=True, is_part=is_part))
@@ -630,11 +632,21 @@ def extract_lines(pdf_path: str, hints: dict) -> list[Line]:
                 if p in wanted and (p in ocr_pages or layout_for(p) not in ok):
                     raise HintError(f"{name}: page {p} isn't read with layout {' or '.join(sorted(ok))}, so it would be ignored")
         box_crops = {p: _crop_box(pdf.pages[p - 1], from_corner=True) for p in box_pages}
-        # box_regions as pdfminer measures them: from the media box's top-left corner
-        region_crops = {p: [(x0 - pdf.pages[p - 1].mediabox[0], top - pdf.pages[p - 1].mediabox[1],
-                             x1 - pdf.pages[p - 1].mediabox[0], bottom - pdf.pages[p - 1].mediabox[1])
-                            for x0, top, x1, bottom in regions]
-                        for p, regions in box_regions.items() if p in wanted and p not in ocr_pages}
+        # box_regions and skip_regions as pdfminer measures them, from the media
+        # box's top-left corner; each region also stops at the page's crop box.
+        region_crops, region_skips = {}, {}
+        for p, regions in box_regions.items():
+            if p not in wanted or p in ocr_pages:
+                continue
+            for i, a in enumerate(regions):
+                if any(a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3] for b in regions[i + 1:]):
+                    raise HintError(f"box_regions: two areas on page {p} overlap, so their text would be read twice")
+            mx0, mtop = pdf.pages[p - 1].mediabox[:2]
+            inf = float("inf")
+            cx0, ctop, cx1, cbottom = _crop_box(pdf.pages[p - 1], from_corner=True) or (-inf, -inf, inf, inf)
+            region_crops[p] = [(max(x0 - mx0, cx0), max(top - mtop, ctop), min(x1 - mx0, cx1), min(bottom - mtop, cbottom))
+                               for x0, top, x1, bottom in regions]
+            region_skips[p] = [(x0 - mx0, top - mtop, x1 - mx0, bottom - mtop) for x0, top, x1, bottom in skip_regions.get(p, [])]
         for page_no in wanted:
             if page_no in box_pages or page_no in ocr_pages:
                 continue
@@ -663,8 +675,12 @@ def extract_lines(pdf_path: str, hints: dict) -> list[Line]:
         by_page.setdefault(page_no, []).extend(to_lines([raw], page_no, box_no))
     for page_no, regions in sorted(region_crops.items()):
         for i, region in enumerate(regions):
-            for _, box_no, raw in _box_lines(pdf_path, [page_no], keep_char, crops={page_no: region},
-                                             line_margin=hints.get("line_margin", 0.5)):
+            skips = region_skips[page_no]
+            for _, box_no, raw in _box_lines(pdf_path, [page_no],
+                                             lambda c, skips=skips: keep_char(c) and not any(_in_crop(c, r) for r in skips),
+                                             crops={page_no: region}, figure_text=hints.get("figure_text", False),
+                                             line_margin=hints.get("line_margin", 0.5),
+                                             inline_boxes=hints.get("inline_boxes", False)):
                 # numbered past the page's columns, so each box keeps its own highlight
                 by_page[page_no].extend(to_lines([raw], page_no, BOX_REGION_COLUMNS * (i + 1) + box_no))
     for page_no, lines in _ocr_lines(pdf_path, ocr_pages, hints.get("ocr", {})):

@@ -141,8 +141,9 @@ def test_hints_that_dont_fit_the_pdf_are_not_called_damage(game, monkeypatch):
     monkeypatch.setattr(ingest, "extract_lines", misfit)
     with pytest.raises(ingest.IngestError) as e:
         ingest.add("demo", log=lambda m: None)
-    assert str(e.value) == ("The extraction hints for Rules don't fit its PDF: row_breaks: y=425 on page 4 cuts "
-                            "through the line 'effect.'.")
+    assert str(e.value) == ("The extraction hints for Rules don't fit its PDF (row_breaks: y=425 on page 4 cuts "
+                            "through the line 'effect.'): it may be a different printing. Report it at "
+                            "https://github.com/sbcooney/boardgame-rules-mcp/issues.")
     assert installed.exists()
 
 

@@ -424,6 +424,21 @@ def test_box_regions_read_a_free_form_area_as_text_boxes(tmp_path):
         extract_lines(str(pdf), {"layout": "boxes", "box_regions": {1: [[0, 0, 10, 10]]}})
 
 
+def test_box_regions_keep_to_the_crop_box_and_skip_regions(tmp_path):
+    from bgrules.extract import HintError, extract_lines
+    from test_own_rulebook import make_pdf
+
+    pdf = make_pdf(tmp_path / "rules.pdf", [[("Food Tokens: add", "R", 10, 72, 500),
+                                             ("Noise Tokens: made", "R", 10, 250, 500),
+                                             ("Trimmed off.", "R", 10, 72, 10)]], crop_inset=21)
+    hints = {"body_size": [9, 11], "box_regions": {1: [[0, 250, 612, 792]]}}  # runs past the crop box
+    assert [ln.text for ln in extract_lines(str(pdf), hints)] == ["Food Tokens: add", "Noise Tokens: made"]
+    hints["skip_regions"] = {1: [[240, 280, 400, 300]]}  # a skip_region inside the box_region still skips
+    assert [ln.text for ln in extract_lines(str(pdf), hints)] == ["Food Tokens: add"]
+    with pytest.raises(HintError, match="overlap"):
+        extract_lines(str(pdf), {"box_regions": {1: [[0, 250, 300, 792], [250, 250, 612, 792]]}})
+
+
 def test_a_heading_rule_with_a_pattern_marks_only_matching_lines(tmp_path):
     # Dead of Winter's FAQ: "1.2.0 Loretta Clay" is set in the body font
     from bgrules.extract import extract_lines
@@ -435,5 +450,10 @@ def test_a_heading_rule_with_a_pattern_marks_only_matching_lines(tmp_path):
     lines = extract_lines(str(pdf), hints)
     assert [ln.text for ln in lines if ln.is_heading] == ["1.2.0 Loretta Clay", "1.3.0 Edward White"]
     assert [ln.text for ln in lines if not ln.is_heading] == ["Her ability should read 4+.", "2 dice."]
+    # A heading size outside the body sizes keeps its matching lines too
+    big = make_pdf(tmp_path / "big.pdf", [[("1.2.0 Loretta Clay", "B", 14), ("Her ability should read 4+.", "R", 12)]])
+    kept = extract_lines(str(big), {"body_size": [11.5, 12.5], "heading_fonts": [
+        {"name": "Helvetica-Bold", "pattern": r"\d+\.\d+\.0 ", "min_size": 13.5}]})
+    assert [(ln.text, ln.is_heading) for ln in kept] == [("1.2.0 Loretta Clay", True), ("Her ability should read 4+.", False)]
     hints["heading_fonts"][0]["part"] = True
     assert [ln.is_part for ln in extract_lines(str(pdf), hints)] == [True, False, True, False]

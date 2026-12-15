@@ -61,13 +61,16 @@ def main() -> int:
             sections = build_sections(extract_lines(d["pdf_path"], hints))
             n_sections += len(sections)
             store.replace_doc(scratch, game, edition, {"id": d["doc_id"], "title": d["title"]}, Path(d["pdf_path"]), d["sha256"], sections)
-        rows = tuned.execute("SELECT path, text FROM sections WHERE game=? AND edition=?", (game, edition)).fetchall()
+        rows = tuned.execute("SELECT doc_id, path, text FROM sections WHERE game=? AND edition=?", (game, edition)).fetchall()
         hits = n = 0
         for q in spec["questions"]:
             if q["category"] == "not_addressed" or not q["sections"]:
                 continue
-            expected = set().union(*(shingles(r["text"]) for r in rows if within(" > ".join(json.loads(r["path"])), q["sections"])))
-            results = store.search(scratch, game, q["question"], edition=edition, max_results=5).get("results", [])
+            doc = q.get("document")  # sections only from this document (see retrieval.py)
+            expected = set().union(*(shingles(r["text"]) for r in rows if within(" > ".join(json.loads(r["path"])), q["sections"])
+                                     and (not doc or r["doc_id"] == doc)))
+            results = [r for r in store.search(scratch, game, q["question"], edition=edition, max_results=5).get("results", [])
+                       if not doc or r["document_id"] == doc]
             hit = any(expected and (len(s & expected) >= len(s) / 2 or len(s & expected) >= len(expected) / 2)
                       for s in (shingles(r["quote"]) for r in results))
             hits, n = hits + hit, n + 1
