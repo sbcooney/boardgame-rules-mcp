@@ -57,6 +57,17 @@
 #   inline_boxes:  words pdfminer split off a line into their own small text
 #                  box (beside inline icons) are merged back into that line
 #                  (boxes layout)
+#   ocr.headings:  [{pattern, pages: [first, last], part}, ...] for OCR'd pages
+#                  whose headings are no taller than their text: only lines whose
+#                  whole text matches a pattern (on those PDF pages, if given) are
+#                  headings; `part: true` makes one a chapter heading the sections
+#                  after it. Replaces telling headings apart by height
+#   ocr.run_in:    [{pattern, pages: [first, last]}, ...]: a line starting with a
+#                  match ("Peek at a tile: Reveal ...") starts a subsection titled
+#                  with it; the whole line stays in the text
+#   line_break_hyphens: justified text hyphenated at line breaks: a word split
+#                  there ("ex-" + "perienced") is joined whole, unless the rulebook
+#                  hyphenates it within a line too ("face-down")
 #   heading_max_words: heading lines that don't read as a title become body
 #                  text: a wrapped run of more words than this (a paragraph
 #                  set large), all lowercase, or ending in a full stop. Part
@@ -1021,3 +1032,51 @@ lost-cities:
           url: https://cdn.shopify.com/s/files/1/0104/6331/3977/files/Lost-Cities-Solitare-Rules.pdf
           sha256: 6dbaef943d8e213a387788bbb60b35b4f2542e80d33557ce2e850570d559c60c
           extraction: *lc_variant
+
+burgle-bros:
+  name: Burgle Bros.
+  editions:
+    "2016":
+      docs:
+        - id: rulebook
+          title: Rulebook Mark III v2.05 (Fowers Games PDF via BoardGameGeek) (text read by OCR)
+          # Uploaded to BoardGameGeek by the designer and publisher, Tim Fowers; Fowers
+          # Games' own site has rules only for the sequels. BBRuleBookMarkIII-v2.05.pdf,
+          # August 2016. Its text is drawn as outlines (no text layer), so it is read by OCR.
+          source: user_supplied  # BBRuleBookMarkIII-v2.05.pdf
+          download_page: https://boardgamegeek.com/boardgame/172081/burgle-bros/files
+          expected_sha256: 881e1a634034551b7ec09718e87810058c79a9827dad4dd05b24eec6ecfea431
+          extraction:
+            layout: ocr
+            content_pages: [2, 12]  # PDF page 1 is the cover, 13 the back
+            spreads: [2, 12]  # PDF pages 2-12 are spreads: printed 1|2 ... 21|22
+            printed_page_offset: -1  # the cover isn't numbered
+            line_break_hyphens: true  # justified text: "ex-perienced", "pa-trols"
+            ocr:
+              columns: 2  # one column per printed page
+              min_height: 6  # room names printed on tile pictures ("SCANNER"), 4-5pt
+              # Headings are set no taller than the text, so they're listed: chapters
+              # (parts), then their sections. "Setup" is a chapter on the first spread
+              # only; the scenarios' own "Setup" lines stay text.
+              headings:
+                - {pattern: 'Setup', pages: [2, 2], part: true}
+                - {pattern: 'Gameplay', part: true}
+                - {pattern: 'More Scenarios', part: true}
+                - {pattern: 'Strategy Tips', part: true}
+                - {pattern: 'Card Reference', part: true}
+                - {pattern: 'Thanks:', part: true}  # the credits, apart from the card reference
+                - pattern: >-
+                    Set up the building|Ready the Guards|Prepare the Events, Tools, and Loot|Pick your
+                    crew|Break in|Take Actions|Check for Events|Move the Guard|Ending the
+                    Game|Beginner's Game: The Office Job|Expert Game: The Fort Knox Job|Advanced Wall
+                    Layouts|Mini Expansion: Lost Visual|Characters|Events|Tools|Loot|Room Tiles
+              # Actions, Guard rules and every card and tile in the reference start
+              # with a run-in label ("Peek at a tile:", "Atrium:"). Not labels: the
+              # turn summary, setup list items, wall layouts, scenario wins, and
+              # "Alarm:" (a sentence's end wrapped onto a line).
+              run_in:
+                - pages: [4, 12]
+                  pattern: >-
+                    (?!On each turn|Moving into|Beginner's Game|Expert Game|Winning The|Easy|Medium|Hard|Mini
+                    Expansion|Alarm:|Thanks)[A-Z][A-Za-z.'’-]*(?: [A-Za-z.'’&-]+){0,5}(?: \([^)]*\))?:
+            skip_text: ['R']  # an arrow in the Guard movement diagram, read as a letter

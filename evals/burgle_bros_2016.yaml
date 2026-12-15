@@ -1,0 +1,179 @@
+# Burgle Bros. eval questions (Rulebook Mark III v2.05, 2016, Fowers Games).
+#
+# Same format as catan_2020.yaml: short rulings in our own words, checked
+# against the indexed rulebook text (read by OCR), and the sections that
+# settle each one.
+game: burgle-bros
+edition: "2016"
+game_name: Burgle Bros.
+edition_desc: rulebook (Mark III v2.05, 2016)
+
+core: [
+  bb-guard-die, bb-patrol-discard, bb-stealth-start, bb-actions, bb-peek, bb-move-guard-tile,
+  bb-crack, bb-events, bb-guard-path, bb-alarm, bb-speed-up, bb-win, bb-lose,
+  bb-na-trade-stealth,
+]
+
+questions:
+  # ---- lookup ----------------------------------------------------------
+  - id: bb-players
+    category: lookup
+    question: How many players can play?
+    answer: 1-4, cooperatively.
+    sections: ["Introduction"]
+  - id: bb-tiles-per-floor
+    category: lookup
+    question: How are the floors of the bank built at setup?
+    answer: 3 decks of 14 room tiles plus a Safe and Stairs each, dealt face down into 4x4 grids, with 8 Walls per floor.
+    sections: ["Setup > Set Up the Building"]
+  - id: bb-guard-die
+    category: lookup
+    question: What number does the Guard die start on for each floor?
+    answer: 2 on floor 1, 3 on floor 2, 4 on floor 3.
+    sections: ["Setup > Ready the Guards"]
+  - id: bb-patrol-discard
+    category: lookup
+    question: How many Patrol cards do we discard with 2 players?
+    answer: 6 from each deck (3 with 3 players, 9 solo).
+    sections: ["Setup > Ready the Guards"]
+  - id: bb-stealth-start
+    category: lookup
+    question: How many Stealth tokens does each player start with?
+    answer: 3.
+    sections: ["Setup > Pick Your Crew"]
+  - id: bb-first-player
+    category: lookup
+    question: Who goes first?
+    answer: The player who most recently took money out of a bank.
+    sections: ["Setup > Break in"]
+  - id: bb-turn
+    category: lookup
+    question: What happens on a turn?
+    answer: Take up to 4 actions, check for events if you took 2 or fewer, then move the Guard on your floor.
+    sections: ["Gameplay"]
+  - id: bb-office-job
+    category: lookup
+    question: How do we set up the beginner scenario?
+    answer: The Office Job - 2 floors from the 28 white-circle tiles, 8 Walls per floor, ignoring floor 3 steps.
+    sections: ["More Scenarios > Beginner's Game: the Office Job"]
+
+  # ---- edge cases --------------------------------------------------------
+  - id: bb-actions
+    category: edge
+    question: Can I take the same action more than once in a turn?
+    answer: Yes, up to 4 actions in any order, repeating as you like.
+    sections: ["Gameplay > Take Actions"]
+  - id: bb-peek
+    category: edge
+    question: Can I peek diagonally or through a wall?
+    answer: No.
+    sections: ["Gameplay > Take Actions"]
+  - id: bb-move-guard-tile
+    category: edge
+    question: What happens if I move into the tile the Guard is in?
+    answer: You discard 1 Stealth token; with none left, you lose.
+    sections: ["Gameplay > Take Actions", "Gameplay > Ending the Game"]
+  - id: bb-new-floor
+    category: edge
+    question: What happens when I move up to a floor that has no Guard yet?
+    answer: Place that floor's Guard and destination from its Patrol deck, as in setup.
+    sections: ["Gameplay > Take Actions"]
+  - id: bb-add-die
+    category: edge
+    question: Can I split the 2 actions for adding a die to a safe across two turns?
+    answer: No.
+    sections: ["Gameplay > Take Actions"]
+  - id: bb-crack
+    category: edge
+    question: How do I crack a safe?
+    answer: Roll the dice added to it; each die matching a revealed combination number in the safe's row and column gets a Cracked token, until all 6 are covered.
+    sections: ["Gameplay > Take Actions"]
+  - id: bb-cracked-reward
+    category: edge
+    question: What happens when a safe is fully cracked?
+    answer: Draw a Tool and a Loot, and permanently add 1 to the Guards' speed on your floor and below.
+    sections: ["Gameplay > Take Actions"]
+  - id: bb-events
+    category: edge
+    question: When do I have to draw an Event card?
+    answer: When you used 2 or fewer actions on your turn.
+    sections: ["Gameplay > Check for Events"]
+  - id: bb-which-guard
+    category: edge
+    question: Which Guard moves at the end of my turn?
+    answer: Only the Guard on your current floor.
+    sections: ["Gameplay > Move the Guard", "Strategy Tips"]
+  - id: bb-guard-path
+    category: edge
+    question: Which way does the Guard go if two paths are equally short?
+    answer: The most clockwise path.
+    sections: ["Gameplay > Move the Guard"]
+  - id: bb-alarm
+    category: edge
+    question: What does triggering an alarm do to the Guard?
+    answer: The Guard die moves to the alarm tile, and each active alarm adds 1 to the Guard's speed until deactivated.
+    sections: ["Gameplay > Move the Guard"]
+  - id: bb-speed-up
+    category: edge
+    question: What happens when a floor's Patrol deck runs out?
+    answer: Reshuffle its discards into a new deck and permanently raise that Guard's speed by 1, up to 6.
+    sections: ["Gameplay > Move the Guard"]
+  - id: bb-win
+    category: edge
+    question: How do we win?
+    answer: Crack all the safes, hold all the Loot, and escape from the top floor's Stairs to the roof.
+    sections: ["Gameplay > Ending the Game", "Setup > Break in", "Introduction"]
+  - id: bb-lose
+    category: edge
+    question: When do we lose?
+    answer: When a player has no Stealth tokens and must discard one.
+    sections: ["Gameplay > Ending the Game", "Introduction"]
+  - id: bb-drop-loot
+    category: edge
+    question: Can I drop Loot I don't want to carry?
+    answer: No, but players in the same tile can give and take Loot as a free action.
+    sections: ["Card Reference > Loot"]
+  - id: bb-tool-timing
+    category: edge
+    question: Can I use a Tool on another player's turn?
+    answer: No, only on your turn as a free action.
+    sections: ["Card Reference > Tools"]
+  - id: bb-deadbolt
+    category: edge
+    question: How many actions does it take to move into a Deadbolt tile?
+    answer: 3, unless another player or a Guard is already in it.
+    sections: ["Card Reference > Room Tiles"]
+
+  # ---- vocab: players' words, not the rulebook's -----------------------
+  - id: bb-vocab-lives
+    category: vocab
+    question: How many lives do we get before we're caught?
+    answer: Each player has 3 Stealth tokens; losing one with none left loses the game.
+    sections: ["Setup > Pick Your Crew", "Gameplay > Ending the Game"]
+  - id: bb-vocab-cop
+    category: vocab
+    question: How fast does the cop walk?
+    answer: The Guard moves the number shown on its Guard die, plus 1 per active Alarm.
+    sections: ["Gameplay > Move the Guard"]
+  - id: bb-vocab-vault
+    category: vocab
+    question: How do I open the vault?
+    answer: Add dice to the Safe and roll them to crack its combination.
+    sections: ["Gameplay > Take Actions"]
+
+  # ---- not addressed by the rulebook -----------------------------------
+  - id: bb-na-trade-stealth
+    category: not_addressed
+    question: Can I give one of my Stealth tokens to another player?
+    answer: The rulebook doesn't say.
+    sections: []
+  - id: bb-na-five-players
+    category: not_addressed
+    question: How do we play with five players?
+    answer: The rulebook covers 1-4.
+    sections: []
+  - id: bb-na-undo
+    category: not_addressed
+    question: Can I take back a move after revealing a tile?
+    answer: The rulebook doesn't say.
+    sections: []

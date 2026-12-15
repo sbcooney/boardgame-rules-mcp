@@ -788,11 +788,49 @@ def _ocr_lines(pdf_path: str, pages: list[int], rules: dict):
             if last is not None and (strip != last[0] or bbox[1] < last[1] - 2):
                 column += 1  # a new strip, or back up the page: a new column
             last = (strip, bbox[1])
-            heading = h >= heading_min and not any(rx.match(text) for rx in not_headings)
+            heading, part = _ocr_heading(text, page_no, h, heading_min, not_headings, rules.get("headings"))
             if heading:
                 text = re.sub(r"^[^\w(“\"]+", "", text)  # an icon read as a symbol: "® Goal: Win Big"
-            lines.append(Line(text=text, page=page_no, column=column, bbox=bbox, is_heading=heading, ocr=True))
+            label = None if heading else _ocr_run_in(text, page_no, rules.get("run_in"))
+            if label:
+                # Split as the text path splits a labelled step: the label titles a
+                # subsection, and with the rest of the line stays in the text.
+                cut = bbox[0] + (bbox[2] - bbox[0]) * len(label) / len(text)
+                lines.append(Line(text=label, page=page_no, column=column, bbox=(bbox[0], bbox[1], cut, bbox[3]),
+                                  is_heading=False, is_subheading=True, ocr=True))
+                text, bbox = text[len(label):].strip(), (cut, bbox[1], bbox[2], bbox[3])
+            lines.append(Line(text=text, page=page_no, column=column, bbox=bbox, is_heading=heading, is_part=part, ocr=True))
         yield page_no, lines
+
+
+def _ocr_run_in(text: str, page_no: int, run_in: list[dict] | None) -> str | None:
+    """The run-in label an OCR'd line starts with ("Peek at a tile:" before its
+    text), if any. `run_in` (OCR hint) lists {pattern, pages: [first, last]}:
+    a pattern matched at the start of a line, with text after it, on those PDF
+    pages (all if left out)."""
+    for r in run_in or []:
+        first, last = r.get("pages", [1, 10**6])
+        m = re.match(r["pattern"], text.strip()) if first <= page_no <= last else None
+        if m and m.group(0).strip() and text.strip()[m.end():].strip():
+            return m.group(0).strip()
+    return None
+
+
+def _ocr_heading(text: str, page_no: int, height: float, heading_min: float, not_headings: list,
+                 headings: list[dict] | None) -> tuple[bool, bool]:
+    """(is heading, is part) for an OCR'd line. By default a heading is a line
+    at least `heading_min` tall. `headings` (OCR hint) replaces that, for
+    rulebooks whose headings are no taller than their text: a list of
+    {pattern, pages: [first, last], part}, where a line is a heading if its
+    whole text matches a pattern on those PDF pages (all pages if left out),
+    and a part (a chapter heading the sections after it) if `part` is set."""
+    if headings is not None:
+        for h in headings:
+            first, last = h.get("pages", [1, 10**6])
+            if first <= page_no <= last and re.fullmatch(h["pattern"], text.strip()):
+                return True, bool(h.get("part"))
+        return False, False
+    return height >= heading_min and not any(rx.match(text) for rx in not_headings), False
 
 
 def _box_lines(pdf_path: str, pages: list[int], keep_char, crops: dict | None = None, figure_text: bool = False,
@@ -1114,13 +1152,29 @@ def _column_home(sections: list[Section], current: Section | None, ln: Line) -> 
     return max(above, key=lambda s: (s.heading_lines or s.lines)[0].bbox[1], default=None)
 
 
+def _hyphenated_breaks(lines: list[Line]) -> frozenset[str]:
+    """Words split by a hyphen at a line break ("ex-" + "perienced"), to be
+    joined whole, in a rulebook whose justified text is hyphenated at line
+    breaks. A word the rulebook also hyphenates within a line ("face-down") is a
+    real compound and keeps its hyphen."""
+    compounds = {m.lower() for ln in lines for m in re.findall(r"[A-Za-z]+-[A-Za-z]+", ln.text)}
+    out = set()
+    for ln, nxt in zip(lines, lines[1:]):
+        head = re.search(r"([A-Za-z]+)-$", ln.text.strip())
+        tail = re.match(r"[a-z]+", nxt.text.strip())
+        if head and tail and f"{head.group(1)}-{tail.group(0)}".lower() not in compounds:
+            out.add((head.group(1) + tail.group(0)).lower())
+    return frozenset(out)
+
+
 def build_sections(lines: list[Line], parts: list[dict] | None = None, preamble_heading: str = "Introduction",
-                   column_continuations: bool = False) -> list[Section]:
+                   column_continuations: bool = False, line_break_hyphens: bool = False) -> list[Section]:
     """Group lines into sections. `parts` (from the manifest) label each section's
     top-level division; a part begins at the section whose heading is its
     `first_heading` (the first part needs none). `column_continuations` (hint)
     sends a line left of the current heading's column back to the section
-    headed above it there (see _column_home)."""
+    headed above it there (see _column_home). `line_break_hyphens` (hint), for
+    justified text hyphenated at line breaks: see _hyphenated_breaks."""
     parts = parts or []
     # A part title set on two lines ("Hike 1." over "Beginning") is one title.
     # Joined before the loop, so a title repeated atop a later page is still
@@ -1140,6 +1194,8 @@ def build_sections(lines: list[Line], parts: list[dict] | None = None, preamble_
     part = parts[0]["name"] if parts else None
     # Words the rulebook spells whole: a line-break hyphen inside one of them is dropped.
     join_words = frozenset(w.lower() for ln in lines for w in re.findall(r"[A-Za-z]+", ln.text))
+    if line_break_hyphens:
+        join_words |= _hyphenated_breaks(lines)
     sections: list[Section] = []
     current: Section | None = None
     # Headings side by side at the same height (one per column) can be read

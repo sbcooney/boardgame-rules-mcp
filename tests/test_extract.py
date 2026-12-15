@@ -384,3 +384,12 @@ def test_skip_regions_leave_out_text_in_an_area(tmp_path):
     pdf = make_pdf(tmp_path / "rules.pdf", [[("Rules text.", "R", 10, 72, 700), ("Caption.", "R", 10, 250, 700)]])
     hints = {"body_size": [9, 11], "skip_regions": {1: [[240, 80, 400, 100]]}}  # from the top of the page
     assert [ln.text for ln in extract_lines(str(pdf), hints)] == ["Rules text."]
+
+
+def test_line_break_hyphens_join_split_words_but_keep_compounds():
+    lines = [line("Setup", heading=True), line("New players place face-down"),
+             line("tiles. They are ex-"), line("perienced and use face-"), line("down cards.")]
+    [plain] = build_sections(lines)
+    assert "are ex-perienced" in plain.text  # by default the hyphen is kept
+    [joined] = build_sections(lines, line_break_hyphens=True)
+    assert "are experienced and use face-down cards." in joined.text  # "face-down" also appears within a line
