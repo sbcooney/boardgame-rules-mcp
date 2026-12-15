@@ -919,8 +919,9 @@ potion-explosion:
           extraction:
             # Free-form pages read as text boxes; pages 5-7 put the rules in one column
             # and the Professor's notes, examples and picture captions in the other,
-            # which boxes would read first or last on the page. There each stretch of
-            # the page is read rules-then-sidebar, so a note follows the rule beside it.
+            # which boxes would read first or last on the page. There the page is cut
+            # into stretches, each read left column then right, so a note lands in the
+            # section beside it (page 7's sidebar is on the left: its notes come first).
             layout:
               - {pages: [3, 4], layout: boxes}
               - {pages: [8, 12], layout: boxes}
@@ -928,9 +929,14 @@ potion-explosion:
             column_edges: {5: [345], 6: [400], 7: [340]}
             row_breaks:
               6: [185, 514]  # Little Help | Using the Ingredients | Completing a Potion
-              7: [215, 540]  # tip beside "Using a Potion..." stays in Drinking; note beside End of Turn
+              # The tip beside "Using a Potion..." stays in Drinking Potions; the note beside
+              # End of Turn's steps opens that section, so the steps follow their intro.
+              7: [215, 485]
             skip_regions:
-              5: [[0, 85, 345, 710]]  # the explosion example's pictures, captions and step numbers
+              # The Professor's hello, and the chain-reaction example: pictures, step numbers
+              # and captions. Read left column first, its captions would fall before the
+              # page's first title, into Game Setup; they only describe the pictures.
+              5: [[0, 85, 345, 710]]
               6:
                 - [410, 145, 500, 180]  # "A Little Help token" label
                 - [550, 270, 665, 315]  # "Place marbles on holes of the corresponding color..." label
@@ -941,7 +947,8 @@ potion-explosion:
             content_pages: [3, 12]  # page 1 is the cover, page 2 the story intro
             skip_pages: [10, 11]  # box insert and credits; the product line
             inline_boxes: true  # setup step 4: "(marked with the [icon] symbol) per player"
-            # Contact lines at the foot of page 9; a picture label on page 8.
+            # Contact lines at the foot of page 9; a picture label on page 8 (a line of
+            # exactly these words: no rules line is).
             skip_text: ['(info@|customercare@)?horribleguild\.com', 'If you have any issues, please contact us at:', 'A Skill token']
             heading_fonts:
               - {name: SlabSerifHPLHS, min_size: 23.5, max_size: 24.5, part: true}  # page titles: "• GAME SETUP •"
