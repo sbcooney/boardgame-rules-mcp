@@ -186,6 +186,7 @@ class HintError(ValueError):
 
 FULL_WIDTH = -1  # Line.column for text that spans the page's columns
 BOX_REGION_COLUMNS = 1000  # Line.column of box_regions' text boxes starts here
+REGION_TITLE_SLACK = 12.0  # points below a box region's first line that a title heading it may start
 GUTTER_MIN_GAP = 12.0  # points: a column gutter is wider than any word space
 
 
@@ -683,9 +684,11 @@ def extract_lines(pdf_path: str, hints: dict) -> list[Line]:
                                              inline_boxes=hints.get("inline_boxes", False)):
                 # numbered past the page's columns, so each box keeps its own highlight
                 read += to_lines([raw], page_no, BOX_REGION_COLUMNS * (i + 1) + box_no)
-            # A title inside the area (set beside the grid's first label) heads it,
-            # wherever pdfminer's box order puts it.
-            by_page[page_no] += sorted(read, key=lambda ln: not (ln.is_heading or ln.is_part))
+            # A title at the top of the area (set beside the grid's first label) heads
+            # it, wherever pdfminer's box order puts it; later titles stay in place.
+            top = min((ln.bbox[1] for ln in read), default=0)
+            heads = [ln for ln in read if (ln.is_heading or ln.is_part) and ln.bbox[1] <= top + REGION_TITLE_SLACK]
+            by_page[page_no] += heads + [ln for ln in read if ln not in heads]
     for page_no, lines in _ocr_lines(pdf_path, ocr_pages, hints.get("ocr", {})):
         by_page[page_no] = lines
     _add_side_titles(by_page, hints.get("side_titles", {}))

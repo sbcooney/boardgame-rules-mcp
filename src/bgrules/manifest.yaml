@@ -1110,7 +1110,10 @@ dead-of-winter:
             run_in_headings: true  # "GAME BOARD: The game board is made up of ..."
             # Set directly above "CO-OP VARIANT", the two would read as one title; each
             # variant has its own.
-            skip_text: ['GAMEPLAY VARIANTS']
+            # Captions in the variants' card pictures ("Hardcore side") are left out too;
+            # "Non Co-op symbol" ends a line of rules text, so its area is skipped.
+            skip_text: ['GAMEPLAY VARIANTS', 'Hardcore side']
+            skip_regions: {15: [[495, 164, 560, 180]]}
             # Page 1 is the cover; pages 16-19 the objectives' stories, read aloud, not
             # rules; page 20 the index and credits.
             content_pages: [2, 15]
@@ -1197,12 +1200,21 @@ dead-of-winter-the-long-night:
             # takes the title in too.
             box_regions: {4: [[0, 394, 576, 756]]}
             row_breaks: {9: [540]}
-            skip_text: ['GAMEPLAY VARIANTS']
+            # Captions in the variants' card pictures ("Hardcore side") are left out too;
+            # "Non Co-op symbol" ends a line of rules text, so its area is skipped.
+            skip_text: ['GAMEPLAY VARIANTS', 'Hardcore side']
+            skip_regions: {15: [[495, 351, 560, 367]]}
             run_in_headings: true  # "GAME BOARD: The game board is made up of ..."
             # Page 1 is the cover; page 24 the index and credits.
             content_pages: [2, 23]
             heading_fonts:
-              - {name: HeadlineHPLHS-One, min_size: 23.5}  # "GAME SETUP", "THE RAXXON MODULE"
+              # The Long Night's own chapters head the sections after them, so a module's
+              # rules ("The Bandits Module > Adding Zombies") read apart from the base game's.
+              - name: HeadlineHPLHS-One
+                min_size: 23.5
+                pattern: 'THE (?:LONG NIGHT (?:RULES|MODULES|SPECIAL SCENARIOS)|\w+ MODULE)$'
+                part: true
+              - {name: HeadlineHPLHS-One, min_size: 23.5}  # "GAME SETUP", "THE CHIMP AND THE CODE"
               - {name: HeadlineTwoHPLHS, min_size: 18.5, max_size: 19.5}  # "COLONY BOARD", "BANDITS' HIDEOUT"
             subheadings:
               - pattern: >-
@@ -1215,11 +1227,14 @@ dead-of-winter-the-long-night:
                 min_size: 12.5
                 max_size: 13.5
                 min_share: 0.1
-              # The special scenarios' stages: "The next section should be read once
-              # Special Main Objective R1 has been completed."
-              - {fonts: [HeadlineHPLHS-One], min_size: 9.5, max_size: 10.5}
+              # The special scenarios' stages, titled by their note's first line: "The next
+              # section should be read once Special Main Objective R1 / has been completed. ..."
+              - pattern: '^(?:The next section|This (?:Section|page)) should be read'
+                fonts: [HeadlineHPLHS-One]
+                min_size: 9.8
+                max_size: 10.5
             # Rules 10pt (Ingleby; the scenarios' story in bold italic), labels and
             # scenario stage notes in the headline fonts. Left out: text inside card
             # pictures and diagrams (under 7pt), callout numbers and "Example" titles (Edo).
             body_fonts: [Ingleby-Survivor-Chronicles, HeadlineTwoHPLHS, HeadlineHPLHS-One, MyriadPro]
-            body_size: [9.5, 13.5]
+            body_size: [9.8, 13.5]  # not the player sheet picture's 9.65pt labels ("ROUND SUMMARY")
