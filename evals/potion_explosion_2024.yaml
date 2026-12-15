@@ -1,0 +1,178 @@
+# Potion Explosion eval questions (rulebook v3.2, 2024, Horrible Guild).
+#
+# Same format as catan_2020.yaml: short rulings in our own words, checked
+# against the indexed rulebook text, and the sections that settle each one.
+game: potion-explosion
+edition: "2024"
+game_name: Potion Explosion
+edition_desc: rulebook (v3.2, 2024)
+
+core: [
+  pe-first-player, pe-countdown, pe-starter-draft, pe-regular-pick, pe-explosion,
+  pe-chain, pe-little-help-explode, pe-pool-limit, pe-drink-explode, pe-end-trigger,
+  pe-score, pe-tiebreak, pe-vocab-marble-run, pe-na-undo,
+]
+
+questions:
+  # ---- lookup ----------------------------------------------------------
+  - id: pe-components
+    category: lookup
+    question: How many marbles of each color are there?
+    answer: 20 of each of the 4 colors, 80 in all, with a bag of spares.
+    sections: ["Components"]
+  - id: pe-first-player
+    category: lookup
+    question: Who goes first?
+    answer: The player who most recently prepared a drink.
+    sections: ["Game Setup"]
+  - id: pe-remove-kinds
+    category: lookup
+    question: How many kinds of Potion are left out of the game?
+    answer: 2 of the 8 kinds, randomly or by choice.
+    sections: ["Game Setup"]
+  - id: pe-countdown
+    category: lookup
+    question: How many Skill tokens go in the countdown stack with 3 players?
+    answer: 5 (4 with 2 players, 6 with 4).
+    sections: ["Game Setup", "End of Game"]
+  - id: pe-starter-draft
+    category: lookup
+    question: How are the starting potions chosen?
+    answer: 2 random starter tiles per player are laid out; players take one each clockwise from the First Player, then a second counterclockwise from the last player.
+    sections: ["Game Setup"]
+  - id: pe-first-game
+    category: lookup
+    question: Which potions should we leave out in our first game?
+    answer: The Balm of Uttermost Stickiness and the Filter of Lavamancing.
+    sections: ["Game Setup"]
+  - id: pe-turn
+    category: lookup
+    question: What do I have to do on my turn?
+    answer: Take 1 Ingredient marble from the Dispenser; you may also drink completed Potions and ask for a Little Help.
+    sections: ["Game Turn"]
+  - id: pe-skill-worth
+    category: lookup
+    question: How many points is a Skill token worth?
+    answer: 4 points.
+    sections: ["Skill Tokens", "The Game in a Nutshell"]
+  - id: pe-wisdom
+    category: lookup
+    question: What does the Potion of Wisdom do?
+    answer: Take one Ingredient of your choice from the Dispenser; no Explosions are triggered.
+    sections: ["List of Potion Effects > Potion of Wisdom"]
+  - id: pe-blind-love
+    category: lookup
+    question: What does the Elixir of Blind Love do?
+    answer: Steal all the Ingredients from 1 opponent's Pool.
+    sections: ["List of Potion Effects > Elixir of Blind Love"]
+
+  # ---- edge cases --------------------------------------------------------
+  - id: pe-regular-pick
+    category: edge
+    question: Can I take any marble from the Dispenser?
+    answer: Any visible marble except the 9th marble of each slide track.
+    sections: ["Game Turn > Taking Ingredients"]
+  - id: pe-explosion
+    category: edge
+    question: If I take a marble from the middle of three of the same color, do the other two explode?
+    answer: Yes, they collide when it is taken, which triggers an Explosion.
+    sections: ["Game Turn > Triggering an Explosion"]
+  - id: pe-chain
+    category: edge
+    question: Do I keep taking marbles if another collision happens after an explosion?
+    answer: Yes, each new collision of same-colored marbles is another Explosion, and you take those too.
+    sections: ["Game Turn > Triggering an Explosion"]
+  - id: pe-little-help-explode
+    category: edge
+    question: Does taking a marble with the professor's Little Help trigger explosions?
+    answer: No, even if two marbles of the same color collide.
+    sections: ["Game Turn > With a Little Help From the Professor", "Game Turn > Drinking Potions"]
+  - id: pe-little-help-cost
+    category: edge
+    question: What does a Little Help token cost me?
+    answer: 2 points each at the end of the game.
+    sections: ["Game Turn > With a Little Help From the Professor", "End of Game"]
+  - id: pe-pool-limit
+    category: edge
+    question: How many Ingredients can I keep in my Pool?
+    answer: Up to 3 at a time.
+    sections: ["Game Turn > Using the Ingredients"]
+  - id: pe-must-place
+    category: edge
+    question: Can I keep a marble in my Pool if it fits a hole on my Potion?
+    answer: No, you must place Ingredients on matching empty holes if possible.
+    sections: ["Game Turn > Using the Ingredients"]
+  - id: pe-extra-marbles
+    category: edge
+    question: What happens to marbles left in my hand when my Pool is full?
+    answer: They are discarded back into the tank of the Dispenser at the end of your turn.
+    sections: ["Game Turn > End of Turn"]
+  - id: pe-drink-explode
+    category: edge
+    question: Can a potion I drink cause explosions when it takes marbles?
+    answer: No, Explosions only come from your regular pick.
+    sections: ["Game Turn > Drinking Potions"]
+  - id: pe-drink-points
+    category: edge
+    question: Does a potion I drank still score points?
+    answer: Yes, it still counts as complete and is worth the same.
+    sections: ["Game Turn > Drinking Potions"]
+  - id: pe-new-tiles
+    category: edge
+    question: Can I put Pool marbles on the new Potion tiles I just drew?
+    answer: No, they are drawn after your turn has finished.
+    sections: ["Game Turn > End of Turn"]
+  - id: pe-skill-twice
+    category: edge
+    question: Do I get a second Skill token for completing 6 potions of the same kind?
+    answer: No, each achievement is earned only once.
+    sections: ["Skill Tokens"]
+  - id: pe-end-trigger
+    category: edge
+    question: When does the game end?
+    answer: When the last countdown Skill token is taken, or no Potion tiles are left; play continues until the player right of the First Player finishes their turn.
+    sections: ["End of Game"]
+  - id: pe-score
+    category: edge
+    question: How is the final score calculated?
+    answer: Points on completed Potions plus Skill tokens, minus 2 for each Little Help token.
+    sections: ["End of Game"]
+  - id: pe-tiebreak
+    category: edge
+    question: How is a tie broken?
+    answer: Tied players each take one marble from the Dispenser; whoever collects the most marbles wins.
+    sections: ["End of Game"]
+
+  # ---- vocab: players' words, not the rulebook's -----------------------
+  - id: pe-vocab-marble-run
+    category: vocab
+    question: How do I put the balls back into the marble machine?
+    answer: Roll them randomly onto the lid, and fill every slide track when possible.
+    sections: ["Game Turn > Refilling the Dispenser"]
+  - id: pe-vocab-combo
+    category: vocab
+    question: How do combos work when I grab a marble?
+    answer: Same-colored marbles that collide explode, and further collisions explode in turn.
+    sections: ["Game Turn > Triggering an Explosion"]
+  - id: pe-vocab-achievement
+    category: vocab
+    question: How do I get the achievement bonus for collecting a set of potions?
+    answer: A Skill token for your 3rd Potion of one kind and for your 5th different kind.
+    sections: ["Skill Tokens"]
+
+  # ---- not addressed by the rulebook -----------------------------------
+  - id: pe-na-undo
+    category: not_addressed
+    question: Can I take back my pick if I change my mind?
+    answer: The rulebook doesn't say.
+    sections: []
+  - id: pe-na-five-players
+    category: not_addressed
+    question: How do we play with five players?
+    answer: The base rulebook covers 2-4 players.
+    sections: []
+  - id: pe-na-trade
+    category: not_addressed
+    question: Can players trade marbles with each other?
+    answer: The rulebook doesn't say.
+    sections: []
