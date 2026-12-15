@@ -12,7 +12,7 @@ from urllib.parse import urlparse
 import truststore
 
 from . import manifest, store
-from .extract import build_sections, default_hints, extract_lines
+from .extract import HintError, build_sections, default_hints, extract_lines
 
 
 class IngestError(Exception):
@@ -311,6 +311,10 @@ def _add(game: str, edition: str | None, file: str | None, doc_id: str | None, l
                 lines = extract_lines(str(source), doc.get("extraction", {}))
             except RuntimeError as e:  # image-only pages, and no OCR on this system
                 raise IngestError(str(e) + (" Any installed copy is unchanged." if incoming is not None else "")) from e
+            except HintError as e:  # the manifest's hints don't fit this PDF
+                raise IngestError(f"The extraction hints for {doc['title']} don't fit its PDF ({e}): it may be a "
+                                  "different printing. Report it at https://github.com/sbcooney/boardgame-rules-mcp/issues."
+                                  + (" Any installed copy is unchanged." if incoming is not None else "")) from e
             except Exception as e:  # pdfminer raises its own errors for damaged files
                 if incoming is None:  # re-indexing the installed copy
                     raise IngestError(f"The installed copy of {doc['title']} ({dest}) couldn't be read as a PDF: it may "

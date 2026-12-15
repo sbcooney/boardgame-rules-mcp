@@ -179,7 +179,13 @@ def normalize_heading(text: str) -> str:
     return re.sub(r"[A-Za-z]+(?:['’][A-Za-z]+)*", fix, " ".join(text.split()))  # "it’s" is one word
 
 
+class HintError(ValueError):
+    """An extraction hint in the manifest that doesn't fit the PDF (a row break
+    through a line of text): a mistake in the hints, not a damaged file."""
+
+
 FULL_WIDTH = -1  # Line.column for text that spans the page's columns
+BOX_REGION_COLUMNS = 1000  # Line.column of box_regions' text boxes starts here
 GUTTER_MIN_GAP = 12.0  # points: a column gutter is wider than any word space
 
 
@@ -373,18 +379,32 @@ def extract_lines(pdf_path: str, hints: dict) -> list[Line]:
     run_in = hints.get("run_in_headings", False)  # headings that begin a line of body text
     pages = [p for p in range(first, last + 1) if p not in skip]
     skip_regions = {int(k): [tuple(r) for r in v] for k, v in hints.get("skip_regions", {}).items()}
+    # `box_regions` ({pdf page: [[x0, top, x1, bottom], ...]}): areas of a
+    # columns page laid out free-form (a grid of labelled icons whose rows
+    # don't line up), read as text boxes after the rest of the page.
+    box_regions = {int(k): [tuple(r) for r in v] for k, v in hints.get("box_regions", {}).items()}
 
     def in_size(c, rule) -> bool:
         return rule.get("min_size", 0) - 0.1 <= c["size"] <= rule.get("max_size", 1_000) + 0.1
 
-    def is_heading_char(c) -> bool:
-        return any(h["name"] in c["fontname"] and in_size(c, h) for h in heading_fonts)
+    def in_heading_rule(c, h: dict, text: str | None) -> bool:
+        """A heading rule with a `pattern` covers only lines whose text matches it
+        (FAQ titles "1.2.0 Loretta Clay" set in the body font); without the line's
+        text, such a rule covers nothing."""
+        if h.get("pattern") and (text is None or not re.match(h["pattern"], text)):
+            return False
+        return h["name"] in c["fontname"] and in_size(c, h)
 
-    def uppercase_only(c) -> bool:
-        return any(h.get("uppercase") and h["name"] in c["fontname"] and in_size(c, h) for h in heading_fonts)
+    def is_heading_char(c, text: str | None = None) -> bool:
+        return any(in_heading_rule(c, h, text) for h in heading_fonts)
+
+    def uppercase_only(c, text: str) -> bool:
+        return any(h.get("uppercase") and in_heading_rule(c, h, text) for h in heading_fonts)
 
     def keep_char(c) -> bool:
-        if is_heading_char(c) or any(_matches(c["fontname"], r.get("fonts", [])) and in_size(c, r) for r in sub_rules):
+        # A heading rule keeps its characters whatever their line says: its
+        # `pattern` decides only which lines are headings.
+        if any(h["name"] in c["fontname"] and in_size(c, h) for h in heading_fonts) or any(_matches(c["fontname"], r.get("fonts", [])) and in_size(c, r) for r in sub_rules):
             return True
         # Body text only in body fonts at body sizes: drops card art, sidebars,
         # decorative borders, watermarks and oversized diagram symbols.
@@ -418,8 +438,8 @@ def extract_lines(pdf_path: str, hints: dict) -> list[Line]:
             if not chars or not ln["text"].strip():
                 continue
             # A table row (see _merge_tables) is never a heading, even in bold.
-            heading = not ln.get("table") and sum(is_heading_char(c) for c in chars) > len(chars) / 2
-            if heading and any(uppercase_only(c) for c in chars) and any(ch.islower() for ch in ln["text"]):
+            heading = not ln.get("table") and sum(is_heading_char(c, ln["text"]) for c in chars) > len(chars) / 2
+            if heading and any(uppercase_only(c, ln["text"]) for c in chars) and any(ch.islower() for ch in ln["text"]):
                 # An `uppercase: true` heading font in normal case is flavor
                 # text, not a heading: keep it as ordinary text.
                 heading = False
@@ -430,7 +450,7 @@ def extract_lines(pdf_path: str, hints: dict) -> list[Line]:
             if re.fullmatch(r"[A-Z]|\d{1,3}", ln["text"].strip()):
                 continue  # almanac divider letters; page numbers
             subheading = not heading and not ln.get("table") and is_subheading(ln)
-            part = heading and sum(any(h.get("part") and h["name"] in c["fontname"] and in_size(c, h) for h in heading_fonts) for c in chars) > len(chars) / 2
+            part = heading and sum(any(h.get("part") and in_heading_rule(c, h, ln["text"]) for h in heading_fonts) for c in chars) > len(chars) / 2
             if subheading:
                 # A subheading whose sentence starts on the same line ("Spending
                 # Money Any time you spend ..."): its own words title the
@@ -450,13 +470,13 @@ def extract_lines(pdf_path: str, hints: dict) -> list[Line]:
                 # continues on the same line ("Ally cards appear only in ..."):
                 # the heading's words become the section title, and the whole
                 # line stays in the body so the text remains verbatim.
-                lead = next((i for i, c in enumerate(chars) if not is_heading_char(c)), len(chars))
+                lead = next((i for i, c in enumerate(chars) if not is_heading_char(c, ln["text"])), len(chars))
                 visible = sum(bool(c["text"].strip()) for c in chars[:lead])  # space glyphs aside
                 if lead >= 2 and lead < len(chars) and visible:
                     title = _leading_text(ln["text"], chars[:lead])
                     if re.search(r"[A-Za-z]{2}", title):
                         head = chars[:lead]
-                        is_part = sum(any(h.get("part") and h["name"] in c["fontname"] and in_size(c, h) for h in heading_fonts) for c in head) > lead / 2
+                        is_part = sum(any(h.get("part") and in_heading_rule(c, h, ln["text"]) for h in heading_fonts) for c in head) > lead / 2
                         out.append(Line(text=title, page=page_no, column=column,
                                         bbox=(min(c["x0"] for c in head), min(c["top"] for c in head), max(c["x1"] for c in head), max(c["bottom"] for c in head)),
                                         is_heading=True, is_part=is_part))
@@ -570,7 +590,7 @@ def extract_lines(pdf_path: str, hints: dict) -> list[Line]:
         if explicit is not None:  # a crossing line would be read whole across every column, or cut in two
             crossing = next((ln for ln in page.extract_text_lines(return_chars=True) if _is_full_width(ln, *gutters, margin=0)), None)
             if crossing is not None:
-                raise ValueError(f"column_edges: the line {crossing['text']!r} on page {page_no} crosses a gutter")
+                raise HintError(f"column_edges: the line {crossing['text']!r} on page {page_no} crosses a gutter")
         full_keys = {_char_key(c) for ln in full for c in ln["chars"]}
         cols_only = page.filter(lambda o: o["object_type"] != "char" or _char_key(o) not in full_keys)
         # `row_breaks` ({pdf page: [y, ...]}): heights where a page's stacked
@@ -580,7 +600,7 @@ def extract_lines(pdf_path: str, hints: dict) -> list[Line]:
         for b in ys:  # a break through a line would read it in both blocks
             cut = next((ln for ln in page.extract_text_lines() if ln["top"] < b < ln["bottom"]), None)
             if cut is not None:
-                raise ValueError(f"row_breaks: y={b} on page {page_no} cuts through the line {cut['text']!r}")
+                raise HintError(f"row_breaks: y={b} on page {page_no} cuts through the line {cut['text']!r}")
         breaks = [{"top": b, "bottom": b, "row_break": True} for b in ys]
         y = 0.0
         for band in [*sorted([*full, *breaks], key=lambda b: b["top"]), None]:
@@ -606,11 +626,27 @@ def extract_lines(pdf_path: str, hints: dict) -> list[Line]:
 
         ocr_pages = [p for p in wanted if layout_for(p) == "ocr" or not has_text(pdf.pages[p - 1])]
         box_pages = [p for p in wanted if layout_for(p) == "boxes" and p not in ocr_pages]
-        for name, ok in [("column_edges", {"columns"}), ("skip_regions", {"columns", "rows", "table"})]:
+        for name, ok in [("column_edges", {"columns"}), ("skip_regions", {"columns", "rows", "table"}),
+                         ("box_regions", {"columns"})]:
             for p in map(int, hints.get(name, {})):
                 if p in wanted and (p in ocr_pages or layout_for(p) not in ok):
-                    raise ValueError(f"{name}: page {p} isn't read with layout {' or '.join(sorted(ok))}, so it would be ignored")
+                    raise HintError(f"{name}: page {p} isn't read with layout {' or '.join(sorted(ok))}, so it would be ignored")
         box_crops = {p: _crop_box(pdf.pages[p - 1], from_corner=True) for p in box_pages}
+        # box_regions and skip_regions as pdfminer measures them, from the media
+        # box's top-left corner; each region also stops at the page's crop box.
+        region_crops, region_skips = {}, {}
+        for p, regions in box_regions.items():
+            if p not in wanted or p in ocr_pages:
+                continue
+            for i, a in enumerate(regions):
+                if any(a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3] for b in regions[i + 1:]):
+                    raise HintError(f"box_regions: two areas on page {p} overlap, so their text would be read twice")
+            mx0, mtop = pdf.pages[p - 1].mediabox[:2]
+            inf = float("inf")
+            cx0, ctop, cx1, cbottom = _crop_box(pdf.pages[p - 1], from_corner=True) or (-inf, -inf, inf, inf)
+            region_crops[p] = [(max(x0 - mx0, cx0), max(top - mtop, ctop), min(x1 - mx0, cx1), min(bottom - mtop, cbottom))
+                               for x0, top, x1, bottom in regions]
+            region_skips[p] = [(x0 - mx0, top - mtop, x1 - mx0, bottom - mtop) for x0, top, x1, bottom in skip_regions.get(p, [])]
         for page_no in wanted:
             if page_no in box_pages or page_no in ocr_pages:
                 continue
@@ -623,7 +659,7 @@ def extract_lines(pdf_path: str, hints: dict) -> list[Line]:
             # `skip_regions` ({pdf page: [[x0, top, x1, bottom], ...]}): areas whose
             # text is left out (a caption beside the rules, whose lines would merge
             # into theirs; credits; a story intro).
-            regions = skip_regions.get(page_no, [])
+            regions = skip_regions.get(page_no, []) + box_regions.get(page_no, [])
             page = page.filter(
                 lambda obj, crop=crop, stray=stray, regions=regions: keep(obj) and (
                     obj["object_type"] != "char" or (_in_crop(obj, crop) and _char_key(obj) not in stray
@@ -637,6 +673,16 @@ def extract_lines(pdf_path: str, hints: dict) -> list[Line]:
                                            line_margin=hints.get("line_margin", 0.5),
                                            inline_boxes=hints.get("inline_boxes", False)):
         by_page.setdefault(page_no, []).extend(to_lines([raw], page_no, box_no))
+    for page_no, regions in sorted(region_crops.items()):
+        for i, region in enumerate(regions):
+            skips = region_skips[page_no]
+            for _, box_no, raw in _box_lines(pdf_path, [page_no],
+                                             lambda c, skips=skips: keep_char(c) and not any(_in_crop(c, r) for r in skips),
+                                             crops={page_no: region}, figure_text=hints.get("figure_text", False),
+                                             line_margin=hints.get("line_margin", 0.5),
+                                             inline_boxes=hints.get("inline_boxes", False)):
+                # numbered past the page's columns, so each box keeps its own highlight
+                by_page[page_no].extend(to_lines([raw], page_no, BOX_REGION_COLUMNS * (i + 1) + box_no))
     for page_no, lines in _ocr_lines(pdf_path, ocr_pages, hints.get("ocr", {})):
         by_page[page_no] = lines
     _add_side_titles(by_page, hints.get("side_titles", {}))

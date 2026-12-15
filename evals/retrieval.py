@@ -35,13 +35,17 @@ def run(path: Path, k_values=(1, 3, 5), in_play: bool = False) -> tuple[list[dic
         documents = q.get("in_play", spec.get("in_play")) if in_play else None
         res = store.search(db, spec["game"], q["question"], edition=spec["edition"], max_results=max(k_values),
                            documents=documents)
-        got = [" > ".join(r["section_path"]) for r in res.get("results", [])]
+        # A question's `document` limits its expected sections to that document, for
+        # section names two documents share (an expansion's own "Game Setup").
+        results = res.get("results", [])
+        got = [" > ".join(r["section_path"]) for r in results]
+        counts = [not q.get("document") or r["document_id"] == q["document"] for r in results]
         row = {"id": q["id"], "category": q["category"], "found": res["found"], "got": got, "expected": q["sections"]}
         if q["category"] == "not_addressed":
             row["correct"] = not res["found"]
         else:
             for k in k_values:
-                row[f"hit@{k}"] = any(is_hit(s, q["sections"]) for s in got[:k])
+                row[f"hit@{k}"] = any(ok and is_hit(s, q["sections"]) for s, ok in zip(got[:k], counts[:k]))
             row["correct"] = row[f"hit@{max(k_values)}"]
         rows.append(row)
 

@@ -393,3 +393,67 @@ def test_line_break_hyphens_join_split_words_but_keep_compounds():
     assert "are ex-perienced" in plain.text  # by default the hyphen is kept
     [joined] = build_sections(lines, line_break_hyphens=True)
     assert "are experienced and use face-down cards." in joined.text  # "face-down" also appears within a line
+
+
+def test_box_regions_read_a_free_form_area_as_text_boxes(tmp_path):
+    # Dead of Winter p. 4: card diagrams in two columns above, a grid of
+    # component labels below whose rows don't line up with any columns
+    from bgrules.extract import BOX_REGION_COLUMNS, extract_lines
+    from test_own_rulebook import make_pdf
+
+    grid = [("Top left.", "R", 10, 72, 700), ("Top right.", "R", 10, 350, 700),
+            ("Food Tokens: add", "R", 10, 72, 500), ("Noise Tokens: made", "R", 10, 250, 500),
+            ("to the supply.", "R", 10, 72, 488), ("at a location.", "R", 10, 250, 488)]
+    pdf = make_pdf(tmp_path / "rules.pdf", [grid])
+    hints = {"columns": 2, "body_size": [9, 11]}
+    # Read in columns, the grid's side-by-side labels run together
+    assert "Food Tokens: add Noise Tokens: made" in [ln.text for ln in extract_lines(str(pdf), hints)]
+    hints["box_regions"] = {1: [[0, 250, 612, 792]]}  # from the top of the page
+    lines = extract_lines(str(pdf), hints)
+    assert [ln.text for ln in lines] == ["Top left.", "Top right.", "Food Tokens: add", "to the supply.",
+                                         "Noise Tokens: made", "at a location."]
+    assert [ln.column for ln in lines][:2] == [0, 1]
+    assert all(ln.column >= BOX_REGION_COLUMNS for ln in lines[2:])  # each box keeps its own highlight
+    assert lines[2].column != lines[4].column
+    # The same area on a page whose media box doesn't start at zero
+    shifted = make_pdf(tmp_path / "shifted.pdf", [grid], mediabox=[0, -100, 612, 692])
+    one_column = {"body_size": [9, 11], "box_regions": {1: [[0, 250, 612, 400]]}}  # offset like the media box
+    boxed = [ln.text for ln in extract_lines(str(shifted), one_column) if ln.column >= BOX_REGION_COLUMNS]
+    assert boxed[:2] == ["Food Tokens: add", "to the supply."]
+    with pytest.raises(ValueError, match="box_regions: page 1"):
+        extract_lines(str(pdf), {"layout": "boxes", "box_regions": {1: [[0, 0, 10, 10]]}})
+
+
+def test_box_regions_keep_to_the_crop_box_and_skip_regions(tmp_path):
+    from bgrules.extract import HintError, extract_lines
+    from test_own_rulebook import make_pdf
+
+    pdf = make_pdf(tmp_path / "rules.pdf", [[("Food Tokens: add", "R", 10, 72, 500),
+                                             ("Noise Tokens: made", "R", 10, 250, 500),
+                                             ("Trimmed off.", "R", 10, 72, 10)]], crop_inset=21)
+    hints = {"body_size": [9, 11], "box_regions": {1: [[0, 250, 612, 792]]}}  # runs past the crop box
+    assert [ln.text for ln in extract_lines(str(pdf), hints)] == ["Food Tokens: add", "Noise Tokens: made"]
+    hints["skip_regions"] = {1: [[240, 280, 400, 300]]}  # a skip_region inside the box_region still skips
+    assert [ln.text for ln in extract_lines(str(pdf), hints)] == ["Food Tokens: add"]
+    with pytest.raises(HintError, match="overlap"):
+        extract_lines(str(pdf), {"box_regions": {1: [[0, 250, 300, 792], [250, 250, 612, 792]]}})
+
+
+def test_a_heading_rule_with_a_pattern_marks_only_matching_lines(tmp_path):
+    # Dead of Winter's FAQ: "1.2.0 Loretta Clay" is set in the body font
+    from bgrules.extract import extract_lines
+    from test_own_rulebook import make_pdf
+
+    pdf = make_pdf(tmp_path / "faq.pdf", [[("1.2.0 Loretta Clay", "R", 12), ("Her ability should read 4+.", "R", 12),
+                                           ("1.3.0 Edward White", "R", 12), ("2 dice.", "R", 12)]])
+    hints = {"heading_fonts": [{"name": "Helvetica", "pattern": r"\d+\.\d+\.0 ", "min_size": 11.5}]}
+    lines = extract_lines(str(pdf), hints)
+    assert [ln.text for ln in lines if ln.is_heading] == ["1.2.0 Loretta Clay", "1.3.0 Edward White"]
+    assert [ln.text for ln in lines if not ln.is_heading] == ["Her ability should read 4+.", "2 dice."]
+    # A heading size outside the body sizes keeps its matching lines too
+    big = make_pdf(tmp_path / "big.pdf", [[("1.2.0 Loretta Clay", "B", 14), ("Her ability should read 4+.", "R", 12)]])
+    kept = extract_lines(str(big), {"body_size": [11.5, 12.5], "heading_fonts": [
+        {"name": "Helvetica-Bold", "pattern": r"\d+\.\d+\.0 ", "min_size": 13.5}]})
+    assert [(ln.text, ln.is_heading) for ln in kept] == [("1.2.0 Loretta Clay", True), ("Her ability should read 4+.", False)]
+    hints["heading_fonts"][0]["part"] = True
+    assert [ln.is_part for ln in extract_lines(str(pdf), hints)] == [True, False, True, False]
