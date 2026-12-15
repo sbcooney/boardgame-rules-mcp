@@ -1,11 +1,10 @@
 """OCR of image-only pages (scans, photos, "print to PDF" copies)."""
 
 import importlib.util
+import re
 
 import pytest
 from PIL import Image, ImageDraw, ImageFont
-
-import re
 
 from bgrules.extract import _ocr_heading, _ocr_run_in, _overlap, build_sections, extract_lines
 
@@ -30,6 +29,8 @@ def test_ocr_headings_by_height_or_by_listed_text():
     assert _ocr_heading(" Ready the Guards ", 3, 10, 14, notes, listed) == (True, False)
     assert _ocr_heading("A tall line of body text", 3, 30, 14, notes, listed) == (False, False)
     assert _ocr_heading("Setup the tiles", 2, 10, 14, notes, listed) == (False, False)  # whole text only
+    assert _ocr_heading("® Ready the Guards", 3, 10, 14, notes, listed) == (True, False)  # an icon read as a symbol
+    assert _ocr_heading("Setup", 2, 10, 14, notes, [{"pattern": "Setup", "pages": [2]}]) == (True, False)  # one page
 
 
 def test_ocr_run_in_labels_start_with_the_line_and_need_text_after_them():
@@ -41,6 +42,7 @@ def test_ocr_run_in_labels_start_with_the_line_and_need_text_after_them():
     assert _ocr_run_in("Winning:", 6, rules) is None  # nothing after it: not run in
     assert _ocr_run_in("the tile. Then Move: again", 4, rules) is None  # matched at the start only
     assert _ocr_run_in("Peek at a tile: Reveal", 4, None) is None
+    assert _ocr_run_in("  Peek at a tile: Reveal", 4, rules) == "Peek at a tile:"
 
 
 @pytest.mark.skipif(importlib.util.find_spec("Vision") is None, reason="OCR uses macOS's Vision framework")

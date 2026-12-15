@@ -1064,12 +1064,13 @@ burgle-bros:
                 - {pattern: 'More Scenarios', part: true}
                 - {pattern: 'Strategy Tips', part: true}
                 - {pattern: 'Card Reference', part: true}
+                - {pattern: 'Characters|Events|Tools|Loot|Room Tiles', pages: [8, 12]}  # the card reference
                 - {pattern: 'Thanks:', part: true}  # the credits, apart from the card reference
                 - pattern: >-
                     Set up the building|Ready the Guards|Prepare the Events, Tools, and Loot|Pick your
                     crew|Break in|Take Actions|Check for Events|Move the Guard|Ending the
-                    Game|Beginner's Game: The Office Job|Expert Game: The Fort Knox Job|Advanced Wall
-                    Layouts|Mini Expansion: Lost Visual|Characters|Events|Tools|Loot|Room Tiles
+                    Game|Beginner['’]s Game: The Office Job|Expert Game: The Fort Knox Job|Advanced Wall
+                    Layouts|Mini Expansion: Lost Visual
               # Actions, Guard rules and every card and tile in the reference start
               # with a run-in label ("Peek at a tile:", "Atrium:"). Not labels: the
               # turn summary, setup list items, wall layouts, scenario wins, and
@@ -1077,6 +1078,6 @@ burgle-bros:
               run_in:
                 - pages: [4, 12]
                   pattern: >-
-                    (?!On each turn|Moving into|Beginner's Game|Expert Game|Winning The|Easy|Medium|Hard|Mini
+                    (?!On each turn|Moving into|Beginner['’]s Game|Expert Game|Winning The|Easy|Medium|Hard|Mini
                     Expansion|Alarm:|Thanks)[A-Z][A-Za-z.'’-]*(?: [A-Za-z.'’&-]+){0,5}(?: \([^)]*\))?:
             skip_text: ['R']  # an arrow in the Guard movement diagram, read as a letter

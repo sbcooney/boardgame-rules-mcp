@@ -788,6 +788,7 @@ def _ocr_lines(pdf_path: str, pages: list[int], rules: dict):
             if last is not None and (strip != last[0] or bbox[1] < last[1] - 2):
                 column += 1  # a new strip, or back up the page: a new column
             last = (strip, bbox[1])
+            text = text.strip()
             heading, part = _ocr_heading(text, page_no, h, heading_min, not_headings, rules.get("headings"))
             if heading:
                 text = re.sub(r"^[^\w(“\"]+", "", text)  # an icon read as a symbol: "® Goal: Win Big"
@@ -803,14 +804,19 @@ def _ocr_lines(pdf_path: str, pages: list[int], rules: dict):
         yield page_no, lines
 
 
+def _on_pages(page_no: int, rule: dict) -> bool:
+    """Whether an OCR hint's `pages` ([first, last], or [page]) include page_no; all pages if left out."""
+    pages = rule.get("pages")
+    return not pages or pages[0] <= page_no <= pages[-1]
+
+
 def _ocr_run_in(text: str, page_no: int, run_in: list[dict] | None) -> str | None:
     """The run-in label an OCR'd line starts with ("Peek at a tile:" before its
     text), if any. `run_in` (OCR hint) lists {pattern, pages: [first, last]}:
     a pattern matched at the start of a line, with text after it, on those PDF
     pages (all if left out)."""
     for r in run_in or []:
-        first, last = r.get("pages", [1, 10**6])
-        m = re.match(r["pattern"], text.strip()) if first <= page_no <= last else None
+        m = re.match(r["pattern"], text.strip()) if _on_pages(page_no, r) else None
         if m and m.group(0).strip() and text.strip()[m.end():].strip():
             return m.group(0).strip()
     return None
@@ -825,9 +831,9 @@ def _ocr_heading(text: str, page_no: int, height: float, heading_min: float, not
     whole text matches a pattern on those PDF pages (all pages if left out),
     and a part (a chapter heading the sections after it) if `part` is set."""
     if headings is not None:
+        bare = re.sub(r"^[^\w(“\"]+", "", text).strip()  # an icon read as a symbol: "® Take Actions"
         for h in headings:
-            first, last = h.get("pages", [1, 10**6])
-            if first <= page_no <= last and re.fullmatch(h["pattern"], text.strip()):
+            if _on_pages(page_no, h) and re.fullmatch(h["pattern"], bare):
                 return True, bool(h.get("part"))
         return False, False
     return height >= heading_min and not any(rx.match(text) for rx in not_headings), False
