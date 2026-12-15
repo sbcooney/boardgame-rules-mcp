@@ -324,7 +324,8 @@ def _add(game: str, edition: str | None, file: str | None, doc_id: str | None, l
                     doc = {**doc, "title": f"{doc.get('title', doc['id'])} (text read by OCR)"}
             ex = doc.get("extraction", {})
             sections = build_sections(lines, doc.get("parts"), preamble_heading=ex.get("preamble_heading", "Introduction"),
-                                      column_continuations=ex.get("column_continuations", False))
+                                      column_continuations=ex.get("column_continuations", False),
+                                      line_break_hyphens=ex.get("line_break_hyphens", False))
             spreads = doc.get("extraction", {}).get("spreads")
             if spreads:
                 # Two-page spreads split down the middle of the PDF page.
