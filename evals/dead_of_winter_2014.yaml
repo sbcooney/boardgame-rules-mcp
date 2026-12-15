@@ -1,0 +1,238 @@
+# Dead of Winter: A Crossroads Game eval questions (Plaid Hat Games rulebook, 2014).
+#
+# Same format as catan_2020.yaml: short rulings in our own words, checked
+# against the indexed rulebook text, and the sections that settle each one.
+# The FAQ (2015) always applies; the Warring Colonies questions need that
+# expansion installed.
+game: dead-of-winter
+edition: "2014"
+game_name: "Dead of Winter: A Crossroads Game"
+edition_desc: rulebook and FAQ v1.1 (Plaid Hat Games, 2014-2015), Warring Colonies expansion (2017)
+# `in_play` says which documents a player would have on the table (used by
+# `retrieval.py --in-play`).
+in_play: [rulebook, faq]
+
+core: [
+  dow-action-dice, dow-attack, dow-search-noise, dow-exposure, dow-bite-spread, dow-pay-food,
+  dow-resolve-crisis, dow-add-zombies-colony, dow-overrun, dow-win, dow-exile-rules, dow-faq-starvation,
+]
+
+questions:
+  # ---- lookup ----------------------------------------------------------
+  - id: dow-action-dice
+    category: lookup
+    question: How many action dice do I roll each round?
+    answer: One, plus one for each survivor you control (3 at the start of the game).
+    sections: ["Player Turns Phase > Roll Action Dice:"]
+  - id: dow-setup-hand
+    category: lookup
+    question: How many starting item cards does each player get?
+    answer: Five.
+    sections: ["Game Setup"]
+  - id: dow-setup-survivors
+    category: lookup
+    question: How many survivors does each player start with?
+    answer: Deal 4, keep 2; one becomes the group leader, the other a follower.
+    sections: ["Game Setup"]
+  - id: dow-first-player
+    category: lookup
+    question: Who goes first?
+    answer: The player whose group leader has the highest influence value.
+    sections: ["Game Setup"]
+  - id: dow-attack
+    category: lookup
+    question: How do I attack a zombie?
+    answer: Spend an action die equal to or higher than the survivor's attack value; the zombie is killed, then roll for exposure.
+    sections: ["Player Turn Actions > Attack:"]
+  - id: dow-search-noise
+    category: lookup
+    question: How does making noise work when searching?
+    answer: Place a noise token on an empty noise space to draw and look at another card; keep 1 of the drawn cards.
+    sections: ["Player Turn Actions > Search:"]
+  - id: dow-barricade
+    category: lookup
+    question: What die do I need to build a barricade?
+    answer: Any result; place a barricade token on an empty entrance space at the survivor's location.
+    sections: ["Player Turn Actions > Barricade:"]
+  - id: dow-clean-waste
+    category: lookup
+    question: How does cleaning the waste pile work?
+    answer: With a survivor at the colony, spend 1 action die of any result to remove the top 3 cards of the waste pile from the game.
+    sections: ["Player Turn Actions > Clean Waste:"]
+  - id: dow-exposure
+    category: lookup
+    question: When do I roll the exposure die?
+    answer: Immediately after a survivor moves to a new location or kills a zombie.
+    sections: ["Rolling for Exposure", "Player Turn Actions > Move a Survivor:", "Killing Zombies"]
+  - id: dow-frostbite
+    category: lookup
+    question: What does frostbite do?
+    answer: A frostbite wound counts as a wound, and at the start of each of your turns that survivor gets another wound.
+    sections: ["Rolling for Exposure > Frostbite:"]
+  - id: dow-bite-spread
+    category: lookup
+    question: What happens when a survivor gets bitten?
+    answer: It dies and the bite spreads to the lowest-influence survivor at that location, whose player kills it or rolls again.
+    sections: ["Rolling for Exposure > Bitten:", "Rolling for Exposure > Option 1:", "Rolling for Exposure > Option 2:"]
+  - id: dow-pay-food
+    category: lookup
+    question: How much food does the colony eat each round?
+    answer: 1 food per 2 survivors in the colony, rounded up, helpless survivors included.
+    sections: ["Colony Phase > Pay Food:"]
+  - id: dow-check-waste
+    category: lookup
+    question: When does the waste pile cost morale?
+    answer: In the colony phase, lose 1 morale for every 10 cards in it.
+    sections: ["Colony Phase > Check Waste:", "Player Turn Actions > Play a Card:"]
+  - id: dow-resolve-crisis
+    category: lookup
+    question: How many cards do we need to prevent the crisis?
+    answer: Matching cards are +1 and others -1; the total must equal or exceed the number of players (non-exiled).
+    sections: ["Colony Phase > Resolve Crisis:", "Resolving Crossroads Cards"]
+  - id: dow-add-zombies-colony
+    category: lookup
+    question: How many zombies get added to the colony at the end of the round?
+    answer: 1 per 2 survivors there (helpless included, rounded up); non-colony locations get 1 per survivor.
+    sections: ["Colony Phase > Add Zombies:"]
+  - id: dow-overrun
+    category: lookup
+    question: What happens when an entrance is full of zombies?
+    answer: A barricade there is destroyed instead; with no barricade it's overrun and the lowest-influence survivor at the colony is killed.
+    sections: ["Adding Zombies"]
+  - id: dow-win
+    category: lookup
+    question: How do I win?
+    answer: By having completed your secret objective when the game ends; several players can win, or nobody.
+    sections: ["Winning and Losing the Game"]
+  - id: dow-crossroads-draw
+    category: lookup
+    question: Who draws the crossroads card?
+    answer: The player to the right of the player taking the turn, who reads it out only if it triggers.
+    sections: ["Resolving Crossroads Cards", "Player Turns Phase > Player Turns:"]
+  - id: dow-exile-rules
+    category: lookup
+    question: What can't an exiled player do?
+    answer: Add cards to the crisis, spend food tokens, vote; their played cards leave the game; they draw an exiled objective.
+    sections: ["Exile"]
+  - id: dow-coop
+    category: lookup
+    question: How do we play fully cooperatively?
+    answer: Use the hardcore side of the main objective, no secret objectives, no exiling, remove non co-op cards.
+    sections: ["Co-Op Variant"]
+  - id: dow-2p
+    category: lookup
+    question: How do we play with two players?
+    answer: Co-op rules, with 7 starting item cards each, and keep 3 of 4 survivors.
+    sections: ["2 Player Variant"]
+
+  # ---- edge --------------------------------------------------------------
+  - id: dow-food-boost
+    category: edge
+    question: Can I use food tokens to raise a die from 5 to 6?
+    answer: Yes, each food token spent raises an unused action die by 1.
+    sections: ["Player Turn Actions > Spend Food Tokens:", "5.0.0 Actions > 5.3.0 Spending Food Tokens"]
+  - id: dow-attack-survivor-exposure
+    category: edge
+    question: Do I roll for exposure after attacking another player's survivor?
+    answer: No, the exposure die isn't rolled when attacking a survivor.
+    sections: ["Player Turn Actions > Attack:"]
+  - id: dow-medicine-third-wound
+    category: edge
+    question: Can I play medicine to save a survivor from their third wound?
+    answer: No, an item can't interrupt an effect; the survivor is killed.
+    sections: ["Card Text"]
+  - id: dow-requested-to-crisis
+    category: edge
+    question: Can a card I get by requesting go into the crisis?
+    answer: No, requested cards are played immediately and can't be added to the crisis.
+    sections: ["Player Turn Actions > Request:", "5.0.0 Actions > 5.2.0 Requesting Cards"]
+  - id: dow-last-survivor
+    category: edge
+    question: What happens if my last survivor dies?
+    answer: Discard your hand from the game, draw a new survivor and make it your group leader.
+    sections: ["Killing Survivors", "6.0.0 Colony Phase > 6.2.0 Adding Zombies"]
+  - id: dow-morale-zero-objective
+    category: edge
+    question: If morale hits 0 in the same round we finish the main objective, does the objective count?
+    answer: No, the game ends immediately and the main objective isn't checked.
+    sections: ["Winning and Losing the Game"]
+  - id: dow-faq-attract-full
+    category: edge
+    question: Can I attract zombies to a location that has no empty zombie spaces?
+    answer: No, attracted zombies go only to empty spots; they don't overrun or break barricades.
+    sections: ["5.0.0 Actions > 5.1.0 Attracting Zombies", "Player Turn Actions > Attract:"]
+  - id: dow-faq-starvation
+    category: edge
+    question: Do starvation tokens ever go away?
+    answer: No, never, unless a card says otherwise.
+    sections: ["6.0.0 Colony Phase > 6.1.0 Paying Food - Starvation Tokens"]
+  - id: dow-faq-loretta
+    category: edge
+    question: Does Loretta Clay's ability need exactly a 4?
+    answer: No, it should read 4+; the 4 was a misprint (FAQ).
+    sections: ["1.0.0 Character Cards > 1.2.0 Loretta Clay"]
+  - id: dow-faq-exiled-objective
+    category: edge
+    question: Can an exiled player add cards to the main objective?
+    answer: Yes (FAQ).
+    sections: ["5.0.0 Actions > 5.4.0 Exile"]
+  - id: dow-faq-outsider
+    category: edge
+    question: Do I have to reveal an outsider card when I draw it?
+    answer: No, keep it in hand like any item card.
+    sections: ["3.0.0 Item Cards > 3.1.0 Outsider Cards"]
+
+  # ---- vocab (table talk) --------------------------------------------------
+  - id: dow-vocab-traitor
+    category: vocab
+    question: What happens if we exile two people and neither was the traitor?
+    answer: Morale immediately drops to 0 if neither had a betrayal secret objective.
+    sections: ["Exile"]
+  - id: dow-vocab-kick-out
+    category: vocab
+    question: How do we vote to kick someone out of the colony?
+    answer: Once per turn a player may start a vote to exile another player; everyone votes at once and the first player breaks ties.
+    sections: ["Player Turn Actions > Vote to Exile:", "Voting"]
+  - id: dow-vocab-trash
+    category: vocab
+    question: What happens when the trash pile gets too big?
+    answer: The colony loses 1 morale per 10 cards in the waste pile during the colony phase.
+    sections: ["Colony Phase > Check Waste:", "Player Turn Actions > Play a Card:"]
+
+  # ---- Warring Colonies (optional) -----------------------------------------
+  - id: dow-wc-players
+    category: guide
+    in_play: [rulebook, faq, warring-colonies]
+    question: How many players can play Warring Colonies?
+    answer: 4 to 11.
+    sections: ["Game Setup", "11 Players"]
+  - id: dow-wc-odd
+    category: guide
+    in_play: [rulebook, faq, warring-colonies]
+    question: How do we play Warring Colonies with an odd number of players?
+    answer: One player is the Lone Wolf, belonging to neither colony.
+    sections: ["Lone Wolf"]
+  - id: dow-wc-bullets
+    category: guide
+    in_play: [rulebook, faq, warring-colonies]
+    question: When do colonies get more bullets?
+    answer: In the colony phase, each colony adds 2 bullets to its supply.
+    sections: ["Add 2 Bullets"]
+  - id: dow-wc-timer
+    category: guide
+    in_play: [rulebook, faq, warring-colonies]
+    question: How long do the active players have for their simultaneous actions?
+    answer: Once the first player finishes, the other has 2 minutes (the sand timer).
+    sections: ["Simultaneous Actions", "Resolve Crossroads Cards"]
+
+  # ---- not addressed --------------------------------------------------------
+  - id: dow-na-trade
+    category: not_addressed
+    question: Can players trade food tokens with each other?
+    answer: Not addressed; food tokens sit in the shared food supply.
+    sections: []
+  - id: dow-na-table-talk
+    category: not_addressed
+    question: Can I tell other players which item cards are in my hand?
+    answer: Not addressed; only secret objectives and crisis cards are said to be hidden.
+    sections: []

@@ -4,7 +4,7 @@ import hashlib
 
 import pytest
 
-from bgrules import cli, ingest, manifest, server
+from bgrules import cli, extract, ingest, manifest, server
 from test_own_rulebook import make_pdf
 
 
@@ -126,6 +126,24 @@ def test_a_damaged_pdf_is_a_one_line_error(game, tmp_path, monkeypatch):
     assert str(e.value) == ("rules.pdf couldn't be read as a PDF: it may be damaged or only partly downloaded. Download "
                             "the rulebook again from https://example.com/files and add that file. Any installed copy is unchanged.")
     assert installed.read_bytes() == b"older copy"
+
+
+def test_hints_that_dont_fit_the_pdf_are_not_called_damage(game, monkeypatch):
+    # a row break through a line of text is a mistake in the manifest, not in the file
+    _, installed = game
+    installed.write_bytes(b"%PDF-1.4\ninstalled")
+    doc = {"id": "rules", "title": "Rules", "source": "user_supplied", "download_page": "https://example.com/files"}
+    monkeypatch.setattr(manifest, "load", lambda: {"demo": {"editions": {"1": {"docs": [doc]}}}})
+
+    def misfit(path, hints):
+        raise extract.HintError("row_breaks: y=425 on page 4 cuts through the line 'effect.'")
+
+    monkeypatch.setattr(ingest, "extract_lines", misfit)
+    with pytest.raises(ingest.IngestError) as e:
+        ingest.add("demo", log=lambda m: None)
+    assert str(e.value) == ("The extraction hints for Rules don't fit its PDF: row_breaks: y=425 on page 4 cuts "
+                            "through the line 'effect.'.")
+    assert installed.exists()
 
 
 def test_a_damaged_installed_copy_is_named_on_reindex(game, monkeypatch):

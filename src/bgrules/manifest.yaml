@@ -24,7 +24,9 @@
 # extraction hints (from the M0 spike):
 #   columns:       text columns per page; extract each separately, or lines
 #                  from side-by-side columns get interleaved
-#   heading_fonts: font name substrings (with min size) that mark section headings
+#   heading_fonts: font name substrings (with min size) that mark section headings;
+#                  a rule's `pattern` limits it to lines that match (titles set
+#                  in the body font: "1.2.0 Loretta Clay")
 #   body_fonts:    font name substrings kept as rules text; everything else
 #                  (card art, decorative borders, watermarks) is dropped
 #   figure_text:   also read text drawn inside embedded graphics (page titles
@@ -49,6 +51,9 @@
 #   skip_regions:  {pdf page: [[x0, top, x1, bottom], ...]} areas whose text
 #                  is left out (columns layout): a caption beside the rules
 #                  whose lines would merge into theirs, credits, a story intro
+#   box_regions:   {pdf page: [[x0, top, x1, bottom], ...]} areas of a `columns`
+#                  page laid out free-form (a grid of labelled icons whose rows
+#                  don't line up), read as text boxes after the rest of the page
 #   column_continuations: a line left of the current heading's column goes back
 #                  to the section headed above it in its own column
 #   side_titles:   {pdf page: title} for page titles printed sideways, one
@@ -1081,3 +1086,94 @@ burgle-bros:
                     (?!On each turn|Moving into|Beginner['’]s Game|Expert Game|Winning The|Easy|Medium|Hard|Mini
                     Expansion|Alarm:|Thanks)[A-Z][A-Za-z.'’-]*(?: [A-Za-z.'’&-]+){0,5}(?: \([^)]*\))?:
             skip_text: ['R']  # an arrow in the Guard movement diagram, read as a letter
+
+dead-of-winter:
+  name: "Dead of Winter: A Crossroads Game"
+  editions:
+    "2014":
+      docs:
+        - id: rulebook
+          title: Rulebook
+          # Plaid Hat Games' media server (linked from its old Dead of Winter page).
+          url: https://media.plaidhatgames.com/old_images/games/dead-of-winter/rules.pdf
+          sha256: 41f37d18f07bf04303c364916dcc0bab62d379b85373661650b0118be5812ca7
+          extraction:
+            layout: columns
+            columns: 2
+            # Page 4: Additional Components is a free-form grid of icons and labels
+            # whose rows don't line up, read as text boxes.
+            box_regions: {4: [[0, 462, 576, 756]]}
+            # Page 9: the two attack examples side by side above, the rules below
+            # (Attack's last paragraph, then Search, across both columns).
+            row_breaks: {9: [540]}
+            run_in_headings: true  # "GAME BOARD: The game board is made up of ..."
+            # Set directly above "CO-OP VARIANT", the two would read as one title; each
+            # variant has its own.
+            skip_text: ['GAMEPLAY VARIANTS']
+            # Page 1 is the cover; pages 16-19 the objectives' stories, read aloud, not
+            # rules; page 20 the index and credits.
+            content_pages: [2, 15]
+            heading_fonts:
+              - {name: HeadlineHPLHS-One, min_size: 23.5}  # "GAME SETUP", "VOTING"
+              - {name: HeadlineTwoHPLHS, min_size: 18.5, max_size: 19.5}  # "COLONY BOARD", "2 PLAYER VARIANT"
+            # Each action and phase step is a labelled paragraph ("Attack: ...",
+            # "1. Reveal Crisis: ...") in the 13pt label font. The same font labels the
+            # card diagrams' callouts ("Name:", "Goal:"), so the labels are listed.
+            subheadings:
+              - pattern: >-
+                  ^(?:\d\. |• )?(?:Reveal Crisis|Roll Action Dice|Player Turns|Attack|Search|Barricade|Clean
+                  Waste|Attract|Survivor Ability|Play a Card|Add a Card to the Crisis|Move a Survivor|Spend Food
+                  Tokens|Request|Hand Off|Vote to Exile|Pay Food|Check Waste|Resolve Crisis|Add Zombies|Check
+                  Main Objective|Move Round Tracker|Pass First Player Token|Blank|Wound|Frostbite|Bitten|Option
+                  1|Option 2):
+                fonts: [HeadlineTwoHPLHS]
+                min_size: 12.5
+                max_size: 13.5
+                min_share: 0.1
+            # Rules 10pt (Ingleby); labels 11-13pt (Headline Two: "Attack:", "Note:").
+            # Left out: text inside card pictures and the setup diagram (under 7pt),
+            # callout numbers and "Example" titles (Edo).
+            body_fonts: [Ingleby-Survivor-Chronicles, HeadlineTwoHPLHS, MyriadPro-Black]
+            body_size: [9.5, 13.5]
+        - id: warring-colonies
+          title: Warring Colonies Expansion Rulebook
+          optional: true
+          url: https://media.plaidhatgames.com/old_images/games/dead-of-winter/rules-wc.pdf
+          sha256: 349fdcbeead194ae7ab7766706b7f4f53dcb9ff265c77802dab324554e8b27b7
+          extraction:
+            layout: columns
+            columns: 2
+            # Page 1 is the cover; page 5 the setup diagram; page 16 the credits.
+            content_pages: [2, 15]
+            skip_pages: [5]
+            heading_fonts:
+              - {name: HeadlineHPLHS-One, min_size: 18.5}  # "GAME SETUP", "COMBAT TRACKER"
+              - {name: HeadlineTwoHPLHS, min_size: 13.5, max_size: 14.5}  # "COLONY PHASE", "LONE WOLF"
+              - {name: Edo, min_size: 12.9, max_size: 13.1}  # boxed "COMPONENTS", "NOTE: OPTIONAL CARDS"
+            subheadings:
+              - {fonts: [HeadlineTwoHPLHS], min_size: 12.5, max_size: 13.5}  # "Moving to the Enemy Colony"
+            # Rules 9.5pt (Ingleby), component labels 11.5pt ("Bullet Tokens:"). Left
+            # out: characters' quotes (Headline Two 10pt, one set over a column's last
+            # lines), setup diagram and card text (under 3pt), callout numbers (Edo).
+            body_fonts: [Ingleby-Survivor-Chronicles]
+            body_size: [9, 10]
+            captions: [{name: HeadlineTwoHPLHS, min_size: 11.4, max_size: 11.6}]
+        - id: faq
+          title: FAQ v1.1 (Plaid Hat Games, 2015)
+          # Plaid Hat's own FAQ, from the same server: rulings on cards and actions, and
+          # one misprint (Loretta Clay's ability costs 4+, not 4).
+          url: https://media.plaidhatgames.com/old_images/games/dead-of-winter/dow-faq.pdf
+          sha256: 331e65dc07240857405d595592e8320e61ac6649def735b3cb8c7659ba13bcee
+          extraction:
+            layout: columns
+            columns: 1
+            skip_regions: {1: [[0, 115, 612, 455]]}  # the table of contents
+            heading_fonts:
+              - {name: HeadlineOneHPLHS, min_size: 15.5, max_size: 16.5, part: true}  # "1.0.0 Character Cards"
+              # "1.1.0 John Price", in the body font
+              - {name: MinionPro-Regular, pattern: '\d+\.\d+\.0 ', min_size: 11.5, max_size: 12.5}
+            # Each question ("1.1.1 When does John Price's ability take effect?") starts
+            # its answer; bold answers ("YES") aren't questions.
+            subheadings:
+              - {pattern: '^\d+\.\d+\.[1-9] ', fonts: [MinionPro-BoldCn], min_size: 11.5, max_size: 12.5}
+            body_fonts: [MinionPro]
