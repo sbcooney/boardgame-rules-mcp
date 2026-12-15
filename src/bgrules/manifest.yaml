@@ -891,14 +891,10 @@ patchwork:
 potion-explosion:
   name: Potion Explosion
   synonyms:
-    ball: [marble, ingredient]
-    machine: [dispenser]
     ramp: [dispenser, slide]
     chute: [slide, track]
     column: [slide, track]
-    combo: [explosion, chain]
     pop: [explode, explosion]
-    grab: [take]
     recipe: [potion]
     hint: [little help]
     joker: [little help]
@@ -961,19 +957,14 @@ potion-explosion:
 lost-cities:
   name: Lost Cities
   synonyms:
-    # wager cards: "investment cards" in older English editions; players say handshakes
-    handshake: [wager]
+    # wager cards: "investment cards" in older English editions
     investment: [wager]
     bet: [wager]
     multiplier: [wager]
-    deck: [draw pile]
     stack: [draw pile, discard pile]
     lane: [column, expedition]
     row: [column, expedition]
     track: [column, expedition]
-    penalty: [cost]
-    deal: [give]
-    round: [game]
     suit: [color]
     colour: [color]
   editions:
@@ -1020,10 +1011,10 @@ lost-cities:
             columns: 1
             heading_fonts:
               - {name: Clerface-Bold, min_size: 17.5}  # "Rules", "Conventions"
-            # Rules 12pt; the closing "Please note" 10pt. HelveticaNeue sets the bullets.
-            body_fonts: [Clerface-Regular, Clerface-Bold, HelveticaNeue]
-            body_size: [9.5, 12.5]
-            skip_text: ['©Dr\. Reiner Knizia\. All rights reserved\. www\.thamesandkosmos\.com']
+            # Rules 12pt; HelveticaNeue sets the bullets. Left out: the 10pt footer, a note
+            # about Lost Cities: The Board Game (another game) and the copyright line.
+            body_fonts: [Clerface-Regular, HelveticaNeue]
+            body_size: [11.5, 12.5]
         - id: solitaire
           title: Solitaire Rules (Thames & Kosmos, 2016)
           optional: true
