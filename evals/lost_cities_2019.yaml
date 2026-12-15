@@ -1,0 +1,188 @@
+# Lost Cities eval questions (Thames & Kosmos rules, 2019).
+#
+# Same format as catan_2020.yaml: short rulings in our own words, checked
+# against the indexed rulebook text, and the sections that settle each one.
+game: lost-cities
+edition: "2019"
+game_name: Lost Cities
+edition_desc: rules (Thames & Kosmos, 2019), 4-player and solitaire variants (2016)
+# The variant questions need those documents installed. `in_play` says which
+# documents a player would have on the table (used by `retrieval.py --in-play`).
+in_play: [rules]
+
+core: [
+  lc-hand-size, lc-first-player, lc-turn, lc-ascending, lc-wager-when, lc-discard,
+  lc-no-redraw, lc-game-end, lc-cost, lc-bonus-multiply, lc-vocab-handshake, lc-na-equal,
+]
+
+questions:
+  # ---- lookup ----------------------------------------------------------
+  - id: lc-components
+    category: lookup
+    question: How many wager cards are there?
+    answer: 18, 3 per color.
+    sections: ["Game Components"]
+  - id: lc-hand-size
+    category: lookup
+    question: How many cards does each player get at the start?
+    answer: Eight.
+    sections: ["Preparation"]
+  - id: lc-purple
+    category: lookup
+    question: Do we use the purple cards in the normal game?
+    answer: No, the 12 purple cards stay in the box; they're for the long game.
+    sections: ["Preparation", "End of the Game and Scoring > Variant: Long Game with Six Expeditions"]
+  - id: lc-first-player
+    category: lookup
+    question: Who goes first?
+    answer: The oldest player; in later games, the player with the most points.
+    sections: ["Sequence of Play", "End of the Game and Scoring"]
+  - id: lc-turn
+    category: lookup
+    question: What do I do on my turn?
+    answer: Play a card from your hand (to an expedition or a discard pile), then draw one.
+    sections: ["Sequence of Play", "Sequence of Play > 1. Play a Card", "Sequence of Play > 2. Draw a Card"]
+  - id: lc-winner
+    category: lookup
+    question: How many rounds do we play to find the winner?
+    answer: Three games; the highest overall score wins.
+    sections: ["End of the Game and Scoring", "The Duel of the Explorers"]
+  - id: lc-long-game
+    category: lookup
+    question: How do we play with six expeditions?
+    answer: Flip the board to the long game side and shuffle all 72 cards, purple included.
+    sections: ["End of the Game and Scoring > Variant: Long Game with Six Expeditions"]
+
+  # ---- edge cases --------------------------------------------------------
+  - id: lc-ascending
+    category: edge
+    question: Can I play a lower card after a higher one in the same expedition?
+    answer: No, each new card must be higher than the last one in that column.
+    sections: ["Sequence of Play > 1. Play a Card"]
+  - id: lc-wager-when
+    category: edge
+    question: Can I add a wager card after I've played a number card in that color?
+    answer: No, wager cards only go at the beginning of a column, before any number card.
+    sections: ["Sequence of Play > 1. Play a Card"]
+  - id: lc-multiple-wagers
+    category: edge
+    question: Can I play more than one wager card on an expedition?
+    answer: Yes, several, as long as no number card is there yet.
+    sections: ["Sequence of Play > 1. Play a Card"]
+  - id: lc-discard
+    category: edge
+    question: Where does a discarded card go?
+    answer: Face up on the discard pile of its color on the board.
+    sections: ["Sequence of Play > 1. Play a Card"]
+  - id: lc-draw-from
+    category: edge
+    question: Can I draw from the discard piles?
+    answer: Yes, the top card of any discard pile, or the top of the draw pile.
+    sections: ["Sequence of Play > 2. Draw a Card"]
+  - id: lc-no-redraw
+    category: edge
+    question: Can I pick up the card I just discarded?
+    answer: No.
+    sections: ["Sequence of Play > 2. Draw a Card"]
+  - id: lc-game-end
+    category: edge
+    question: When does a game end?
+    answer: As soon as a player draws the last card of the draw pile.
+    sections: ["End of the Game and Scoring"]
+  - id: lc-count-deck
+    category: edge
+    question: Are we allowed to count how many cards are left in the draw pile?
+    answer: Near the end, players may agree to fan it out and count.
+    sections: ["End of the Game and Scoring"]
+  - id: lc-cost
+    category: edge
+    question: How much does an expedition cost?
+    answer: 20 points, subtracted from each column's sum; none for a color you didn't play.
+    sections: ["End of the Game and Scoring"]
+  - id: lc-wager-multiply
+    category: edge
+    question: What do wager cards do to the score?
+    answer: After the cost is deducted, 1, 2 or 3 wagers multiply the result by 2, 3 or 4.
+    sections: ["End of the Game and Scoring"]
+  - id: lc-bonus-multiply
+    category: edge
+    question: Is the 20 point bonus for eight cards multiplied by wagers?
+    answer: No.
+    sections: ["End of the Game and Scoring"]
+  - id: lc-wager-only
+    category: edge
+    question: What if an expedition has only a wager card?
+    answer: Only the expedition cost counts, doubled (-40), as in the white column example.
+    sections: ["Scoring Example > Explanation of the White Column", "End of the Game and Scoring"]
+
+  # ---- vocab: players' words, not the rulebook's -----------------------
+  - id: lc-vocab-handshake
+    category: vocab
+    question: When can I play a handshake card?
+    answer: Only at the start of a column, before any number card.
+    sections: ["Sequence of Play > 1. Play a Card"]
+  - id: lc-vocab-deck
+    category: vocab
+    question: What happens when the deck runs out?
+    answer: The game ends when the last card is drawn.
+    sections: ["End of the Game and Scoring"]
+  - id: lc-vocab-penalty
+    category: vocab
+    question: Why is there a minus 20 penalty for each color?
+    answer: It's the expedition cost, only for colors you placed cards in.
+    sections: ["End of the Game and Scoring"]
+
+  # ---- variants (optional documents) ------------------------------------
+  - id: lc-4p-deck
+    category: guide
+    in_play: [rules, four-player]
+    question: What cards do we need for a four player game?
+    answer: Two sets; add the 2s, 3s and 4s of the second set to one set's deck, 75 cards.
+    sections: ["Rules"]
+  - id: lc-4p-pass
+    category: guide
+    in_play: [rules, four-player]
+    question: Can I give cards to my partner?
+    answer: Instead of a normal turn, pass any two cards face down, never going below six in hand.
+    sections: ["Rules"]
+  - id: lc-4p-same-value
+    category: guide
+    in_play: [rules, four-player]
+    question: With four players, can two cards of the same value go in one expedition?
+    answer: No, the numbers must strictly increase.
+    sections: ["Rules"]
+  - id: lc-solo-deck
+    category: guide
+    in_play: [rules, solitaire]
+    question: How many cards are in the deck when playing solo?
+    answer: 30; remove 30 at random by splitting the deck in half.
+    sections: ["Lost Cities Solitaire"]
+  - id: lc-solo-discard
+    category: guide
+    in_play: [rules, solitaire]
+    question: In solitaire, can I take cards back from the discard piles?
+    answer: No, discarded cards are out of the game.
+    sections: ["Lost Cities Solitaire"]
+  - id: lc-solo-end
+    category: guide
+    in_play: [rules, solitaire]
+    question: When does a solitaire game end?
+    answer: Not when the deck runs out; play continues until your hand is empty.
+    sections: ["Lost Cities Solitaire"]
+
+  # ---- not addressed by the rulebook -----------------------------------
+  - id: lc-na-equal
+    category: not_addressed
+    question: Can two players tie for the overall win, and who wins then?
+    answer: The rulebook doesn't say.
+    sections: []
+  - id: lc-na-three-players
+    category: not_addressed
+    question: How do we play with three players?
+    answer: The rulebook covers two players only.
+    sections: []
+  - id: lc-na-show-hand
+    category: not_addressed
+    question: Can I show my hand to the other player?
+    answer: The rulebook doesn't say.
+    sections: []
