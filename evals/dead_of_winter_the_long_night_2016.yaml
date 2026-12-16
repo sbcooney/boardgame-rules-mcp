@@ -1,0 +1,209 @@
+# Dead of Winter: The Long Night eval questions (Plaid Hat Games rulebook, 2016).
+#
+# Same format as catan_2020.yaml: short rulings in our own words, checked
+# against the indexed rulebook text, and the sections that settle each one.
+# The Long Night reprints the base game's rules (pp. 2-15), then adds its own
+# rules, three optional modules and the special scenarios (pp. 16-23), all in
+# one rulebook. "The Long Night Rules", each module and the scenarios head the
+# sections after them, so the base game's "Adding Zombies" and the Bandits
+# module's are told apart.
+game: dead-of-winter-the-long-night
+edition: "2016"
+game_name: "Dead of Winter: The Long Night"
+edition_desc: rulebook (Plaid Hat Games, 2016)
+
+core: [
+  tln-action-dice, tln-attack-bandit, tln-despair, tln-unruly, tln-explosive-trap, tln-first-player-vote,
+  tln-combine-decks, tln-raxxon-search, tln-containment, tln-improvement-active, tln-vocab-pills, tln-na-mix-scenario,
+]
+
+questions:
+  # ---- lookup: rules shared with the base game ---------------------------
+  - id: tln-action-dice
+    category: lookup
+    question: How many action dice do I roll each round?
+    answer: One, plus one for each survivor you control.
+    sections: ["Player Turns Phase > Roll Action Dice:"]
+  - id: tln-setup-hand
+    category: lookup
+    question: How many starting item cards does each player get?
+    answer: Five.
+    sections: ["Game Setup"]
+  - id: tln-exposure
+    category: lookup
+    question: When do I roll the exposure die?
+    answer: Immediately after a survivor moves to a new location or kills a zombie.
+    sections: ["Rolling for Exposure", "Player Turn Actions > Move a Survivor:", "Killing Zombies"]
+  - id: tln-pay-food
+    category: lookup
+    question: How much food does the colony eat each round?
+    answer: 1 food per 2 survivors in the colony, rounded up, helpless survivors included.
+    sections: ["Colony Phase > Pay Food:"]
+  - id: tln-resolve-crisis
+    category: lookup
+    question: How do we prevent the crisis?
+    answer: Matching cards are +1 and others -1; the total must equal or exceed the number of players.
+    sections: ["Colony Phase > Resolve Crisis:"]
+  - id: tln-overrun
+    category: lookup
+    question: What happens when an entrance is full of zombies?
+    answer: A barricade there is destroyed instead; with no barricade it's overrun and the lowest-influence survivor at the colony is killed.
+    sections: ["Adding Zombies"]
+  - id: tln-win
+    category: lookup
+    question: How do I win?
+    answer: By having completed your secret objective when the game ends.
+    sections: ["Winning and Losing the Game"]
+
+  # ---- lookup: The Long Night's own rules -----------------------------------
+  - id: tln-despair
+    category: lookup
+    question: What are despair tokens?
+    answer: Wounds that can only be removed by effects that specifically remove despair.
+    sections: ["The Long Night Rules > Despair", "Additional Components"]
+  - id: tln-unruly
+    category: lookup
+    question: What does an unruly helpless survivor do?
+    answer: It counts as two helpless survivors for Pay Food and Add Zombies.
+    sections: ["The Long Night Rules > Unruly Helpless Survivors"]
+  - id: tln-explosive-trap
+    category: lookup
+    question: How do explosive traps work?
+    answer: Like barricades, but when one is destroyed it also removes all zombies already at that entrance.
+    sections: ["The Long Night Rules > Explosive Traps"]
+  - id: tln-first-player-vote
+    category: lookup
+    question: Can we keep the same first player for another round?
+    answer: Yes, any player may call a vote at the end of the round; if it passes, the token stays.
+    sections: ["The Long Night Rules > First Player Vote"]
+  - id: tln-graveyard
+    category: lookup
+    question: What is the graveyard for?
+    answer: Holding dead survivors' cards and standees; no gameplay effect except through crossroads cards.
+    sections: ["The Long Night Rules > The Graveyard"]
+  - id: tln-random-location
+    category: lookup
+    question: How do I pick a random location?
+    answer: Roll a six-sided die; the location with that number is chosen.
+    sections: ["Random Locations", "The Long Night Rules > Random Locations"]
+  - id: tln-roll-a-die
+    category: lookup
+    question: Which die do I use when a card says to roll a die?
+    answer: An action die not in use by any player, returned afterwards.
+    sections: ["Roll a Die"]
+  - id: tln-improvement-setup
+    category: lookup
+    question: How do we set up the improvements module?
+    answer: Add the hammer-icon cards to their decks, then draw 4 improvement cards faceup near the colony.
+    sections: ["The Improvements Module"]
+  - id: tln-improvement-active
+    category: lookup
+    question: When does an improvement start working?
+    answer: Once it has advancement tokens equal to or more than the number on the card.
+    sections: ["The Improvements Module"]
+  - id: tln-bandit-placement
+    category: lookup
+    question: When are bandits placed?
+    answer: When a new crisis is revealed, as shown in the crisis card's bandit placement section.
+    sections: ["The Bandits Module > Placing Bandits"]
+  - id: tln-attack-bandit
+    category: lookup
+    question: How do I attack a bandit?
+    answer: Like attacking a survivor with attack value 4; the bandit is removed if the attack succeeds.
+    sections: ["The Bandits Module > Attacking a Bandit"]
+  - id: tln-bandits-scavenge
+    category: lookup
+    question: What do bandits do in the colony phase?
+    answer: After Add Zombies, each bandit draws a card from its location's deck and puts it faceup on the Bandits' Hideout.
+    sections: ["The Bandits Module > Bandits Scavenge"]
+  - id: tln-raxxon-search
+    category: lookup
+    question: Is there anything special about searching at Raxxon?
+    answer: Yes, roll for exposure for the survivor afterwards.
+    sections: ["The Raxxon Module > Searching At Raxxon"]
+  - id: tln-pills
+    category: lookup
+    question: How do pill items work?
+    answer: Choose a survivor to take it, roll a die, follow the card; side effect cards equipped this way can't be unequipped.
+    sections: ["The Raxxon Module > Pill Item Effects"]
+  - id: tln-containment
+    category: lookup
+    question: How do we stop the Raxxon experiments from coming out?
+    answer: Place 2 action dice on Raxxon matching the containment code, then vote at the start of the colony phase.
+    sections: ["The Raxxon Module > The Containment Code"]
+  - id: tln-scenario-start
+    category: lookup
+    question: Which scenario should we play first with the modules?
+    answer: The special scenarios (The Chimp and the Code for Raxxon, Bandit Blitz for bandits) introduce the modules.
+    sections: ["The Long Night Special Scenarios", "The Long Night Modules", "The Long Night Special Scenarios > The Chimp and the Code", "The Long Night Special Scenarios > Bandit Blitz"]
+
+  # ---- edge ----------------------------------------------------------------
+  - id: tln-despair-medicine
+    category: edge
+    question: Can a medicine card heal a despair token?
+    answer: No, despair only goes away through effects that specifically remove despair.
+    sections: ["The Long Night Rules > Despair"]
+  - id: tln-calm-unruly
+    category: edge
+    question: Can we calm down an unruly helpless survivor?
+    answer: Yes, the active player can flip it back by putting a medicine card in the waste pile without using its effect.
+    sections: ["The Long Night Rules > Unruly Helpless Survivors"]
+  - id: tln-combine-decks
+    category: edge
+    question: How do we build the search decks when mixing in cards from the original game?
+    answer: Shuffle each location's cards and deal 20 facedown as its deck; remove the rest.
+    sections: ["The Long Night Rules > Preparing for the Long Night"]
+  - id: tln-no-bandits-crisis
+    category: edge
+    question: What do we do with the bandit part of a crisis card if we're not using bandits?
+    answer: Ignore it.
+    sections: ["The Long Night Rules > Preparing for the Long Night"]
+  - id: tln-bandit-full
+    category: edge
+    question: What if a bandit has to be placed at a location with no free survivor spaces?
+    answer: It isn't placed.
+    sections: ["The Bandits Module > Placing Bandits"]
+  - id: tln-exiled-bandit-leader
+    category: edge
+    question: What happens to an exiled player who wasn't the betrayer when playing with bandits?
+    answer: They become the leader of the bandits and decide where bandits are placed.
+    sections: ["The Bandits Module > Becoming Leader of the Bandits"]
+  - id: tln-overrun-bandits
+    category: edge
+    question: Do bandits count when adding zombies?
+    answer: Yes, each bandit counts as a survivor; an overrun location with no survivors loses its bandits.
+    sections: ["The Bandits Module > Adding Zombies"]
+  - id: tln-medicine-third-wound
+    category: edge
+    question: Can I play medicine to save a survivor from their third wound?
+    answer: No, an item can't interrupt an effect; the survivor is killed.
+    sections: ["Card Text"]
+
+  # ---- vocab (table talk) ----------------------------------------------------
+  - id: tln-vocab-pills
+    category: vocab
+    question: What happens when someone takes drugs from Raxxon?
+    answer: That's a pill item; roll a die and follow the card, possibly equipping a side effect.
+    sections: ["The Raxxon Module > Pill Item Effects"]
+  - id: tln-vocab-monsters
+    category: vocab
+    question: Where do the special monsters show up?
+    answer: The Raxxon experiments' special zombies are placed as listed on the Audio Logs side of the top experiment card.
+    sections: ["The Raxxon Module > The Containment Code"]
+  - id: tln-vocab-raiders
+    category: vocab
+    question: Can I fight the raiders?
+    answer: Bandits can be attacked like a survivor with attack value 4.
+    sections: ["The Bandits Module > Attacking a Bandit"]
+
+  # ---- not addressed ----------------------------------------------------------
+  - id: tln-na-mix-scenario
+    category: not_addressed
+    question: Can we play the Bandit Blitz scenario with the Raxxon module too?
+    answer: Not addressed.
+    sections: []
+  - id: tln-na-improvement-destroyed
+    category: not_addressed
+    question: Can zombies destroy a finished improvement?
+    answer: Not addressed by the rulebook (cards may say otherwise).
+    sections: []

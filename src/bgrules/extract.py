@@ -186,6 +186,7 @@ class HintError(ValueError):
 
 FULL_WIDTH = -1  # Line.column for text that spans the page's columns
 BOX_REGION_COLUMNS = 1000  # Line.column of box_regions' text boxes starts here
+REGION_TITLE_SLACK = 12.0  # points below a box region's first line that a title heading it may start
 GUTTER_MIN_GAP = 12.0  # points: a column gutter is wider than any word space
 
 
@@ -675,14 +676,19 @@ def extract_lines(pdf_path: str, hints: dict) -> list[Line]:
         by_page.setdefault(page_no, []).extend(to_lines([raw], page_no, box_no))
     for page_no, regions in sorted(region_crops.items()):
         for i, region in enumerate(regions):
-            skips = region_skips[page_no]
+            skips, read = region_skips[page_no], []
             for _, box_no, raw in _box_lines(pdf_path, [page_no],
                                              lambda c, skips=skips: keep_char(c) and not any(_in_crop(c, r) for r in skips),
                                              crops={page_no: region}, figure_text=hints.get("figure_text", False),
                                              line_margin=hints.get("line_margin", 0.5),
                                              inline_boxes=hints.get("inline_boxes", False)):
                 # numbered past the page's columns, so each box keeps its own highlight
-                by_page[page_no].extend(to_lines([raw], page_no, BOX_REGION_COLUMNS * (i + 1) + box_no))
+                read += to_lines([raw], page_no, BOX_REGION_COLUMNS * (i + 1) + box_no)
+            # A title at the top of the area (set beside the grid's first label) heads
+            # it, wherever pdfminer's box order puts it; later titles stay in place.
+            top = min((ln.bbox[1] for ln in read), default=0)
+            heads = [ln for ln in read if (ln.is_heading or ln.is_part) and ln.bbox[1] <= top + REGION_TITLE_SLACK]
+            by_page[page_no] += heads + [ln for ln in read if ln not in heads]
     for page_no, lines in _ocr_lines(pdf_path, ocr_pages, hints.get("ocr", {})):
         by_page[page_no] = lines
     _add_side_titles(by_page, hints.get("side_titles", {}))

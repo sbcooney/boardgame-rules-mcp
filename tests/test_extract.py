@@ -424,6 +424,26 @@ def test_box_regions_read_a_free_form_area_as_text_boxes(tmp_path):
         extract_lines(str(pdf), {"layout": "boxes", "box_regions": {1: [[0, 0, 10, 10]]}})
 
 
+def test_a_title_at_the_top_of_a_box_region_heads_its_text(tmp_path):
+    # Dead of Winter: The Long Night p. 4: "Action Dice:" sits beside the
+    # ADDITIONAL COMPONENTS title, so the grid's area takes in the title too
+    from bgrules.extract import extract_lines
+    from test_own_rulebook import make_pdf
+
+    pdf = make_pdf(tmp_path / "rules.pdf", [[("First Player Token: goes first.", "R", 10, 72, 490),
+                                             ("identifies the first player.", "R", 10, 72, 478),
+                                             ("COMPONENTS", "B", 20, 200, 495), ("Action Dice: rolled.", "R", 10, 420, 505),
+                                             ("TOKENS", "B", 20, 72, 380), ("Food Tokens: eaten.", "R", 10, 72, 360)]])
+    hints = {"body_size": [9, 11], "heading_fonts": [{"name": "Helvetica-Bold", "min_size": 19}],
+             "box_regions": {1: [[0, 250, 612, 792]]}}
+    texts = [ln.text for ln in extract_lines(str(pdf), hints)]
+    # pdfminer reads the label below the title first; the title still heads them
+    assert texts[0] == "COMPONENTS"
+    assert texts.index("First Player Token: goes first.") < texts.index("TOKENS")
+    # a title further down the area keeps its place, heading the text after it
+    assert texts[-2:] == ["TOKENS", "Food Tokens: eaten."]
+
+
 def test_box_regions_keep_to_the_crop_box_and_skip_regions(tmp_path):
     from bgrules.extract import HintError, extract_lines
     from test_own_rulebook import make_pdf
