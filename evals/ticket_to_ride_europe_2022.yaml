@@ -1,0 +1,225 @@
+# Ticket to Ride: Europe eval questions (Days of Wonder rules, 2022 printing).
+#
+# Same format as catan_2020.yaml: short rulings in our own words, checked
+# against the indexed rulebook text, and the sections that settle each one.
+# The Route Scoring Table (p. 7) is a picture, so points per route length
+# aren't in the text and aren't asked about here.
+game: ticket-to-ride-europe
+edition: "2022"
+game_name: "Ticket to Ride: Europe"
+edition_desc: rules (Days of Wonder, 2022 printing)
+
+core: [
+  ttre-starting-hand, ttre-keep-tickets, ttre-loco-faceup, ttre-loco-blind, ttre-tunnel-extra,
+  ttre-ferry, ttre-double-small, ttre-station-cost, ttre-station-use, ttre-game-end,
+  ttre-vocab-wild, ttre-na-trade,
+]
+
+questions:
+  # ---- lookup ----------------------------------------------------------
+  - id: ttre-starting-hand
+    category: lookup
+    question: How many train cards does each player start with?
+    answer: Four.
+    sections: ["Setting Up the Game"]
+  - id: ttre-face-up
+    category: lookup
+    question: How many train cards are laid face up next to the board?
+    answer: Five.
+    sections: ["Setting Up the Game", "Drawing Train Cards"]
+  - id: ttre-deal-tickets
+    category: lookup
+    question: How many destination tickets is each player dealt at the start?
+    answer: One long route (blue background) and three regular routes.
+    sections: ["Setting Up the Game"]
+  - id: ttre-keep-tickets
+    category: lookup
+    question: How many of my starting destination tickets must I keep?
+    answer: At least two; you may keep more.
+    sections: ["Beginning of the Game"]
+  - id: ttre-first-player
+    category: lookup
+    question: Who goes first?
+    answer: The player who has visited the most European countries; play goes clockwise.
+    sections: ["The Game Turn"]
+  - id: ttre-actions
+    category: lookup
+    question: What can I do on my turn?
+    answer: "One of four actions: draw train cards, claim a route, draw destination tickets, or build a train station."
+    sections: ["The Game Turn"]
+  - id: ttre-trains-each
+    category: lookup
+    question: How many trains and stations does each player get?
+    answer: 45 train cars and three train stations.
+    sections: ["Setting Up the Game", "Components"]
+  - id: ttre-card-colors
+    category: lookup
+    question: How many train cards of each color are there?
+    answer: 12 of each of eight colors, plus 14 Locomotives.
+    sections: ["Drawing Train Cards", "Components"]
+  - id: ttre-draw-tickets
+    category: lookup
+    question: How many destination tickets do I draw when I take tickets on my turn?
+    answer: Three; keep at least one.
+    sections: ["Drawing Destination Tickets", "The Game Turn"]
+  - id: ttre-ticket-score
+    category: lookup
+    question: How are destination tickets scored at the end?
+    answer: A completed ticket adds its points; an incomplete one subtracts them.
+    sections: ["Drawing Destination Tickets", "Calculating Scores"]
+  - id: ttre-express
+    category: lookup
+    question: How many points is the European Express bonus worth?
+    answer: 10 points, for the longest continuous path.
+    sections: ["Calculating Scores"]
+  - id: ttre-ferry
+    category: lookup
+    question: How do I claim a ferry route?
+    answer: Play a Locomotive for each Locomotive symbol on the route, and cards of one color for the other spaces.
+    sections: ["Ferries"]
+  - id: ttre-tunnel-extra
+    category: lookup
+    question: What happens when I try to claim a tunnel?
+    answer: After playing the cards, reveal the top three train cards; each that matches your color (or is a Locomotive) costs one more card.
+    sections: ["Tunnels"]
+  - id: ttre-station-cost
+    category: lookup
+    question: How much does it cost to build a train station?
+    answer: One card for the first, two of one color for the second, three of one color for the third.
+    sections: ["Building a Train Station", "The Game Turn"]
+  - id: ttre-unused-station
+    category: lookup
+    question: How many points is an unused station worth?
+    answer: Four points each.
+    sections: ["Building a Train Station", "Calculating Scores"]
+  - id: ttre-winner-tie
+    category: lookup
+    question: What's the tiebreaker if two players have the same score?
+    answer: Most completed destination tickets, then fewest stations used, then the European Express card.
+    sections: ["Calculating Scores"]
+
+  # ---- edge cases --------------------------------------------------------
+  - id: ttre-loco-faceup
+    category: edge
+    question: If I take a face-up Locomotive, can I take a second card?
+    answer: No, it's the only card you take that turn.
+    sections: ["Locomotives", "Drawing Train Cards", "The Game Turn"]
+  - id: ttre-loco-blind
+    category: edge
+    question: If I draw a Locomotive blind from the deck, does it count as two cards?
+    answer: No, it counts as one; you still draw a second card.
+    sections: ["Locomotives"]
+  - id: ttre-loco-second
+    category: edge
+    question: A Locomotive gets turned up after my first draw. Can I take it as my second card?
+    answer: No.
+    sections: ["Locomotives"]
+  - id: ttre-three-locos
+    category: edge
+    question: What happens if three of the face-up cards are Locomotives?
+    answer: All five are discarded and five new cards are turned face up.
+    sections: ["Drawing Train Cards"]
+  - id: ttre-hand-limit
+    category: edge
+    question: Is there a hand limit for train cards?
+    answer: No, any number.
+    sections: ["Drawing Train Cards"]
+  - id: ttre-deck-empty
+    category: edge
+    question: What if there are no train cards left to draw at all?
+    answer: You can't draw train cards; claim a route, draw tickets or build a station instead.
+    sections: ["Drawing Train Cards"]
+  - id: ttre-partial-route
+    category: edge
+    question: Can I place some trains on a route this turn and finish it next turn?
+    answer: No, a route must be claimed in full in one turn.
+    sections: ["Claiming Routes"]
+  - id: ttre-gray-route
+    category: edge
+    question: What cards can I use for a gray route?
+    answer: A set of cards of any one color (Locomotives can stand in).
+    sections: ["Claiming Routes"]
+  - id: ttre-double-small
+    category: edge
+    question: In a three player game, can both double routes between two cities be used?
+    answer: No, only one; once it's claimed, the other is closed.
+    sections: ["Double-Routes"]
+  - id: ttre-double-both
+    category: edge
+    question: Can I claim both routes of a double route myself?
+    answer: No, never.
+    sections: ["Double-Routes"]
+  - id: ttre-tunnel-back
+    category: edge
+    question: If I can't pay the extra cards for a tunnel, do I lose the cards I played?
+    answer: No, take them all back; your turn ends.
+    sections: ["Tunnels"]
+  - id: ttre-tunnel-locos
+    category: edge
+    question: If I use only Locomotives on a tunnel, when do I pay extra?
+    answer: Only if Locomotives are among the three revealed cards, and the extra must be Locomotives.
+    sections: ["Tunnels"]
+  - id: ttre-tunnel-short-deck
+    category: edge
+    question: What if there aren't three cards left to reveal for a tunnel?
+    answer: Reveal only those available; if there are none, the tunnel is claimed with no risk.
+    sections: ["Tunnels"]
+  - id: ttre-station-use
+    category: edge
+    question: How many opponent routes can one of my stations use?
+    answer: One route into or out of that city, the same one for all your tickets.
+    sections: ["Building a Train Station", "Calculating Scores"]
+  - id: ttre-station-occupied
+    category: edge
+    question: Can I build a station in a city where someone already has a station?
+    answer: No, only one station per city.
+    sections: ["Building a Train Station"]
+  - id: ttre-station-longest
+    category: edge
+    question: Do stations count toward the longest path?
+    answer: No, neither the stations nor the routes they give access to.
+    sections: ["Calculating Scores"]
+  - id: ttre-longest-tie
+    category: edge
+    question: What if two players tie for the longest path?
+    answer: Both get the 10 point bonus.
+    sections: ["Calculating Scores"]
+  - id: ttre-game-end
+    category: edge
+    question: When does the game end?
+    answer: When a player ends a turn with two or fewer trains, everyone (that player included) gets one final turn.
+    sections: ["Game End"]
+  - id: ttre-discard-tickets-later
+    category: edge
+    question: Can I get rid of tickets I kept earlier when I draw new ones?
+    answer: No, kept tickets stay until the end of the game.
+    sections: ["Drawing Destination Tickets"]
+
+  # ---- vocab: players' words, not the rulebook's -----------------------
+  - id: ttre-vocab-wild
+    category: vocab
+    question: Can I use a wild on a boat route?
+    answer: Ferries need a Locomotive (the wild card) for each Locomotive symbol.
+    sections: ["Ferries", "Locomotives"]
+  - id: ttre-vocab-mission
+    category: vocab
+    question: What happens to missions I didn't finish?
+    answer: Their points are subtracted at the end.
+    sections: ["Drawing Destination Tickets", "Calculating Scores"]
+  - id: ttre-vocab-mountain
+    category: vocab
+    question: How do the mountain routes work?
+    answer: They're tunnels; reveal three cards and pay extra for matches.
+    sections: ["Tunnels"]
+
+  # ---- not addressed by the rulebook -----------------------------------
+  - id: ttre-na-trade
+    category: not_addressed
+    question: Can players trade train cards with each other?
+    answer: The rulebook doesn't say.
+    sections: []
+  - id: ttre-na-undo
+    category: not_addressed
+    question: Can I take my trains back off a route I claimed by mistake?
+    answer: The rulebook doesn't say.
+    sections: []

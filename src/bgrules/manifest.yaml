@@ -1238,3 +1238,74 @@ dead-of-winter-the-long-night:
             # pictures and diagrams (under 7pt), callout numbers and "Example" titles (Edo).
             body_fonts: [Ingleby-Survivor-Chronicles, HeadlineTwoHPLHS, HeadlineHPLHS-One, MyriadPro]
             body_size: [9.8, 13.5]  # not the player sheet picture's 9.65pt labels ("ROUND SUMMARY")
+
+ticket-to-ride-europe:
+  name: "Ticket to Ride: Europe"
+  # Common table talk for Ticket to Ride, not built from failing eval questions.
+  synonyms:
+    wild: [locomotive]
+    rainbow: [locomotive]
+    loco: [locomotive]
+    joker: [locomotive]
+    boat: [ferry]
+    ship: [ferry]
+    mountain: [tunnel]
+    mission: [destination ticket]
+    goal: [destination ticket]
+    contract: [destination ticket]
+    road: [route]
+    track: [route]
+    connection: [route]
+    piece: [train]
+    meeple: [train]
+    longest: [european express]
+  editions:
+    "2022":
+      docs:
+        - id: rules
+          title: Rules (Days of Wonder, 2022 printing)
+          # Days of Wonder's own CDN (the rules download on daysofwonder.com). The
+          # back page reads "© 2004-2022"; the 2015 and 2019 printings on Days of
+          # Wonder's older server (ncdn0.daysofwonder.com) differ in layout only.
+          url: https://cdn.svc.asmodee.net/production-daysofwonder/uploads/2024/07/7202-T2RE-Rules-EN.pdf
+          sha256: 4c1da380a3c396727404a523ac93ab40e2b3ca2f497c847964c19827425d586d
+          reading_note: >-
+            The Route Scoring Table (points for each route length, printed page 7) is a
+            picture, so its numbers aren't in the text. For a question about how many points
+            a route scores, say so and show the page (get_page, page 7) rather than giving
+            numbers from memory.
+          extraction:
+            layout: columns
+            columns: 2
+            spreads: [2, 4]  # PDF pages 2-4 are spreads: printed 2|3, 4|5, 6|7
+            content_pages: [2, 4]  # page 1 is the cover's story, page 5 the contents and credits
+            skip_text: ['^\d+ \d+$']  # page numbers, printed as a spread's pair ("4 5")
+            line_break_hyphens: true  # "corres-" + "ponding"
+            # Picture captions set side by side, whose lines would weave into each
+            # other and into the rules: the card captions, the claiming and tunnel
+            # examples, "Or" between the example cards, and the Double-Routes picture.
+            # The Ferries caption and the Game End caption read whole and stay.
+            skip_regions:
+              2: [[60, 195, 320, 292]]  # "46 Destination Ticket cards", "1 Scoring card" ...
+              3:
+                - [340, 195, 520, 210]  # "Example 1", "Example 2"
+                - [355, 240, 505, 332]  # "Or"
+                - [305, 498, 555, 580]  # the two claiming examples
+                - [55, 670, 135, 684]  # "Double-Routes"
+                - [485, 670, 550, 684]  # "Parallel-Routes"
+                - [655, 285, 690, 300]  # "Tunnels" in the picture
+                - [990, 366, 1135, 392]  # "Two parallel tunnels ..."
+                - [640, 528, 1145, 756]  # the three tunnel examples
+              4:
+                - [405, 284, 455, 300]  # "Station cost"
+                - [800, 200, 1150, 230]  # the Route Scoring Table's caption
+                - [630, 360, 1150, 560]  # the final score diagram
+            heading_fonts:
+              - {name: ShangriLaNFSmallCaps, min_size: 19.5, max_size: 20.5}  # "Components", "Game End"
+              # "Claiming Routes" (18pt), "Tunnels" (14.4pt); not the 14 and 16pt titles
+              # in the Route Scoring Table and final score pictures
+              - {name: ChippewaFallsNF, min_size: 17.5, max_size: 18.5}
+              - {name: ChippewaFallsNF, min_size: 14.3, max_size: 14.5}
+            # Rules 10pt; the Important Notes 10.5pt bold.
+            body_fonts: [Solex]
+            body_size: [9.5, 11]
